@@ -261,6 +261,19 @@ figcaption{font-size:.78rem;color:var(--ink-soft);margin-top:8px}
 .todo li::before{content:"";display:inline-block;width:11px;height:11px;border:1.5px solid var(--line-strong);border-radius:3px;margin-right:9px;vertical-align:-1px;background:#fff}
 .closing{margin:28px 0 0;padding:14px 18px;border-radius:var(--r-lg);background:var(--butter-soft);font-size:.9rem;text-align:center}
 
+
+/* 04 전이: 라벨과 화살표를 한 줄로 분리해서 보여 주기 */
+.tr{display:inline-flex;flex-direction:row;align-items:center;gap:4px;margin:0 2px;font-size:.68rem;color:var(--ink-faint);line-height:1.2}
+.tr::before{content:"";width:10px;height:1px;background:var(--line-strong)}
+.tr::after{content:"→";font-size:.9rem;color:var(--ink-soft)}
+/* 09 지금 / 개선 방향: 라벨과 본문 사이 여백 */
+.limit small{margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.limit b{margin-bottom:6px}
+.limit .muted{display:block}
+/* 03 범례: 실제 분홍 칩 */
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--strawberry-soft);border:1px solid var(--strawberry);vertical-align:-2px;margin-right:5px}
+/* 숫자 카드 보조 설명 */
+.stat .sub2{display:block;font-size:.64rem;color:var(--ink-faint);line-height:1.4}
 /* 설계서 카드 (눌러볼 수 있어서 잉크 테두리) */
 .docs-note{font-size:.82rem;color:var(--ink-faint);margin:-6px 0 14px}
 .docs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -408,7 +421,7 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
       <div class="eyebrow">
         <span class="tag">Java 21</span><span class="tag">Spring Boot 4</span><span class="tag">MyBatis</span><span class="tag">MySQL</span><span class="tag">Toss Payments</span><span class="tag">Stripe</span>
       </div>
-      <h1 data-i18n="h1"><span class="k">Kobo</span> — 한국은 토스페이먼츠, 일본은 Stripe로 결제하는 디지털 작품 마켓</h1>
+      <h1 data-i18n="h1"><span class="k">Kobo</span> — 백엔드·결제 정합성 중심으로 설계한 한·일 디지털 작품 마켓</h1>
       <p class="hero__lede" data-i18n="lede">캐릭터·배경·의상 같은 디지털 작품을 사고팔 수 있는 마켓입니다. 한국 사용자는 <b>토스페이먼츠로 원화</b>, 일본 사용자는 <b>Stripe로 엔화</b> 결제를 합니다. 결제부터 환불, 판매자에게 돈이 전달되기까지 <b>금액이 한 번도 틀리지 않게 만드는 것</b>에 가장 신경 썼습니다.</p>
       <dl class="meta">
         <div><dt data-i18n="mDev">개발자</dt><dd data-i18n="mDevV">유현지</dd></div>
@@ -433,7 +446,7 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
       <li><code>config/ · security/</code><span data-i18n="tSec">로그인 · 권한</span><span class="fc"></span></li>
       <li><code>exception/</code><span data-i18n="tE">오류 처리</span><span class="fc"></span></li>
       </ul>
-      <p class="folders__note" data-i18n="fNote">숫자는 폴더 안의 클래스 수</p>
+      <p class="folders__note" data-i18n="fNote">controller~dto 숫자는 클래스 수 (payment는 결제 모듈 별도 표기)</p>
     </div>
   </div>
 
@@ -443,7 +456,7 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
     <div class="stat"><b>93</b><span data-i18n="s3">기능 URL</span></div>
     <div class="stat"><b>26</b><span data-i18n="s4">서비스 클래스</span></div>
     <div class="stat"><b>54</b><span data-i18n="s5">화면</span></div>
-    <div class="stat"><b>4</b><span data-i18n="s6">사용자 종류</span></div>
+    <div class="stat"><b>4</b><span data-i18n="s6">사용자 유형<small class="sub2">비회원·일반·판매자·관리자</small></span></div>
   </div>
 
 </div>
@@ -517,7 +530,7 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
       <div class="seq__grid">
         <div class="actor" data-i18n="acB">브라우저</div><div class="actor" data-i18n="acK">Kobo 서버</div><div class="actor">Stripe</div>
         <div class="msg r c12"><span data-i18n="sb1">엔화 결제 시작</span><i></i></div>
-        <div class="self" data-i18n="sa1">금액 다시 계산 → 엔화로 바꾸기<br>(10원 = 1엔, 최소 50엔)</div>
+        <div class="self" data-i18n="sa1">금액 다시 계산 → 고정 비율 환산<br>(검증용 기준 10원 = 1엔, 최소 50엔)</div>
         <div class="msg r c23"><span data-i18n="sa2">결제 페이지 만들기</span><i></i></div>
         <div class="msg ret l c23"><span data-i18n="sb2">페이지 주소</span><i></i></div>
         <div class="msg ret l c12"><span data-i18n="sb3">결제 페이지로 이동</span><i></i></div>
@@ -583,8 +596,8 @@ check(s.getAmountTotal() == convertKrwToJpy(krw));
     <div class="ent ent--orders"><h4>orders <small data-i18n="eOrders">주문</small></h4><ul>
       <li><span class="t pk">PK</span>order_id<em></em></li>
       <li><span class="t fk">FK</span>buyer_id<em data-i18n="eBuyer">구매자</em></li>
-      <li class="hl"><span class="t uq">UQ</span>merchant_uid<em data-i18n="eUid">주문번호</em></li>
-      <li class="hl">&nbsp;<span>imp_uid</span><em data-i18n="eTx">결제 번호</em></li>
+      <li class="hl"><span class="t uq">UQ</span>merchant_uid<em data-i18n="eUid">주문 고유키</em></li>
+      <li class="hl">&nbsp;<span>imp_uid</span><em data-i18n="eTx">PG 거래 ID</em></li>
       <li>&nbsp;<span>total / used_point / pay</span><em data-i18n="eAmt">합계·포인트·결제액</em></li>
       <li>&nbsp;<span>order_status</span><em data-i18n="eOst">결제 완료·취소</em></li></ul></div>
     <div class="ent ent--item"><h4>order_item <small data-i18n="eItem">주문 상품</small></h4><ul>
@@ -613,7 +626,7 @@ check(s.getAmountTotal() == convertKrwToJpy(krw));
       <li>&nbsp;<span>pay_amount</span><em data-i18n="ePay">결제 금액</em></li>
       <li>&nbsp;<span>base / bonus_point</span><em data-i18n="eBonus">기본·적립 포인트</em></li></ul></div>
   </div>
-  <div class="rel" data-i18n="relLine"><span>PK = 고유 번호</span><span>FK = 다른 테이블과 연결</span><span>UQ = 같은 값 중복 불가</span><span>분홍 줄 = 잔액·상태</span></div>
+  <div class="rel" data-i18n="relLine"><span>PK = 고유 번호</span><span>FK = 다른 테이블과 연결</span><span>UQ = 같은 값 중복 불가</span><span><i class="swatch"></i>강조 표시 = 잔액·상태 컬럼</span></div>
   <p class="muted" style="font-size:.84rem;margin-top:14px" data-i18n="dataMore">나머지 13개는 작품, 장바구니, 리뷰, 신고, 문의, 공지, 알림, 팔로우 같은 테이블입니다. 전체는 데이터베이스 설계서와 ERD에 있습니다.</p>
 </section>
 
@@ -643,7 +656,7 @@ check(s.getAmountTotal() == convertKrwToJpy(krw));
     <div class="cc__item">
       <div><span class="badge badge--m" data-i18n="b1">두 번 처리 방지</span><h4 data-i18n="c1t">결제 완료 화면을 새로고침하면?</h4>
         <p data-i18n="c1d">같은 결제로 포인트가 두 번 들어갈 수 있습니다. 그래서 세 겹으로 막았습니다.</p>
-        <ul class="guards"><li data-i18n="c1g1">처리하기 전에 이미 처리한 결제인지 먼저 확인</li><li data-i18n="c1g2">DB에서도 같은 주문번호는 두 번 저장되지 않게 설정</li><li data-i18n="c1g3">거의 동시에 두 번 들어와도 두 번째는 지급하지 않음</li><li data-i18n="c1g4">다른 회원의 주문번호면 오류</li></ul></div>
+        <ul class="guards"><li data-i18n="c1g1">처리하기 전에 이미 처리한 결제인지 먼저 확인</li><li data-i18n="c1g2">DB에서도 같은 주문번호는 두 번 저장되지 않게 설정</li><li data-i18n="c1g3">거의 동시에 두 번 들어와도 두 번째는 지급하지 않음</li><li data-i18n="c1g4">다른 계정의 주문번호로 요청하면 차단</li></ul></div>
       <figure><div class="file"><span>service/PointChargeService.java · excerpt</span></div>
 <pre><span class="k">try</span> {
     <span class="c">// 같은 주문번호는 저장 불가</span>
@@ -697,7 +710,7 @@ auditService.log(adminId, <span class="s">"ORDER_REFUND"</span>, ...);
     </div>
 
     <div class="cc__item">
-      <div><span class="badge badge--l" data-i18n="b4">금액 다시 확인</span><h4 data-i18n="c4t">화면에서 금액을 바꿔서 보내면?</h4>
+      <div><span class="badge badge--l" data-i18n="b4">결제 금액 재검증</span><h4 data-i18n="c4t">화면에서 금액을 바꿔서 보내면?</h4>
         <p data-i18n="c4d">브라우저에서 보낸 금액은 누구나 바꿀 수 있습니다. 그래서 서버가 <b>DB에 있는 가격으로 다시 계산</b>하고, 그 값과 다르면 결제를 진행하지 않습니다.</p>
         <ul class="guards"><li data-i18n="c4g1">DB 가격으로 합계 다시 계산 · 판매 중이 아닌 작품은 거부</li><li data-i18n="c4g2">내 작품 · 이미 산 작품은 구매 불가</li><li data-i18n="c4g3">사용 포인트는 가진 포인트와 상품 합계 이하</li><li data-i18n="c4g4">충전은 1,000원 단위, 1,000~500,000원</li></ul></div>
       <figure><div class="file"><span>service/OrderService.java · excerpt</span></div>
@@ -754,7 +767,7 @@ validatePoint(buyerId, total, usedPoint);
   <div class="sec-head"><span class="num num--l">08</span><h2 data-i18n="t8">막혔던 문제와 해결</h2></div>
   <div class="issues">
     <details class="issue" open>
-      <summary><span class="q">#1</span><span data-i18n="i1">토스 결제창이 열리지 않았어요</span></summary>
+      <summary><span class="q">#1</span> <span data-i18n="i1">토스 결제창이 열리지 않았어요</span></summary>
       <div class="issue__body">
         <div><b data-i18n="lbP">문제</b><span data-i18n="i1p">결제 버튼을 누르면 결제창 대신 ‘INVALID_PARAMETERS’ 오류가 났습니다.</span></div>
         <div><b data-i18n="lbC">원인</b><span data-i18n="i1c">예전 버전(v1)에서 쓰던 <code>windowTarget: "popup"</code> 설정이 남아 있었는데, 새 버전(v2)에서는 이 값을 쓸 수 없었습니다.</span></div>
@@ -762,7 +775,7 @@ validatePoint(buyerId, total, usedPoint);
       </div>
     </details>
     <details class="issue">
-      <summary><span class="q">#2</span><span data-i18n="i2">새로고침하면 포인트가 또 들어갈 수 있었어요</span></summary>
+      <summary><span class="q">#2</span> <span data-i18n="i2">새로고침하면 포인트가 또 들어갈 수 있었어요</span></summary>
       <div class="issue__body">
         <div><b data-i18n="lbP">문제</b><span data-i18n="i2p">결제 완료 페이지를 새로고침하면 같은 결제로 포인트가 한 번 더 지급될 수 있었습니다.</span></div>
         <div><b data-i18n="lbC">원인</b><span data-i18n="i2c">‘승인 → 지급’만 있고, 이미 처리한 결제인지 확인하는 단계가 없었습니다.</span></div>
@@ -770,15 +783,15 @@ validatePoint(buyerId, total, usedPoint);
       </div>
     </details>
     <details class="issue">
-      <summary><span class="q">#3</span><span data-i18n="i3">환불 중 오류가 나면 데이터가 어긋날 수 있었어요</span></summary>
+      <summary><span class="q">#3</span> <span data-i18n="i3">환불 중 오류가 나면 데이터가 어긋날 수 있었어요</span></summary>
       <div class="issue__body">
-        <div><b data-i18n="lbP">문제</b><span data-i18n="i3p">결제 회사에서는 환불됐는데 DB 작업이 실패하면, 돈은 돌려줬는데 주문은 ‘결제 완료’로 남을 수 있었습니다.</span></div>
+        <div><b data-i18n="lbP">문제</b><span data-i18n="i3p">PG 취소는 반영됐지만 DB 갱신이 실패해 상태가 어긋날 수 있었습니다.</span></div>
         <div><b data-i18n="lbC">원인</b><span data-i18n="i3c">결제 회사에 보낸 요청은 DB처럼 되돌릴(롤백) 수 없습니다.</span></div>
         <div><b data-i18n="lbS">해결</b><span data-i18n="i3s">결제 회사 취소 요청을 맨 마지막 순서로 옮기고, 처리 중인 주문은 잠가서 다른 요청이 건드리지 못하게 했습니다.</span></div>
       </div>
     </details>
     <details class="issue">
-      <summary><span class="q">#4</span><span data-i18n="i4">언어를 바꾸면 화면이 흔들렸어요</span></summary>
+      <summary><span class="q">#4</span> <span data-i18n="i4">언어를 바꾸면 화면이 흔들렸어요</span></summary>
       <div class="issue__body">
         <div><b data-i18n="lbP">문제</b><span data-i18n="i4p">한국어와 일본어를 바꿀 때마다 글자 크기와 줄 간격이 조금씩 달라졌습니다.</span></div>
         <div><b data-i18n="lbC">원인</b><span data-i18n="i4c">쓰던 일본어 폰트(Noto Sans JP)에 한글이 없어서, 한국어만 다른 폰트로 바뀌어 나왔습니다.</span></div>
@@ -803,7 +816,7 @@ validatePoint(buyerId, total, usedPoint);
 
   <h3 class="sub" data-i18n="fxT">아쉬운 점과 고치고 싶은 점</h3>
   <div class="limits">
-    <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L1a">테스트 코드가 거의 없습니다</b><span class="muted" data-i18n="L1b">결제·환불은 테스트용 키로 직접 눌러 보며 확인했습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L1c">JUnit · Mockito를 공부해서 결제부터</b><span class="muted" data-i18n="L1d">실제 결제 회사 대신 가짜 객체를 넣어서, 중복 결제·금액 불일치·환불 실패 같은 상황을 테스트로 남기고 싶습니다.</span></div></div>
+    <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L1a">테스트 코드가 거의 없습니다</b><span class="muted" data-i18n="L1b">결제·환불은 테스트용 키로 직접 눌러 보며 확인했습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L1c">JUnit 5 · Mockito로 결제·환불 핵심 로직 단위 테스트 작성</b><span class="muted" data-i18n="L1d">실제 결제 회사 대신 가짜 객체를 넣어서, 중복 결제·금액 불일치·환불 실패 같은 상황을 테스트로 남기고 싶습니다.</span></div></div>
     <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L2a">CSRF 보호를 꺼 두었습니다</b><span class="muted" data-i18n="L2b">다른 사이트에서 몰래 요청을 보내는 공격을 막는 기능인데, 개발 중에 폼 전송이 막혀서 일단 꺼 둔 상태입니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L2c">원리부터 제대로 이해하고 다시 켜기</b><span class="muted" data-i18n="L2d">Spring Security가 어떻게 동작하는지 공부한 뒤 다시 켜고, 결제 회사에서 돌아오는 주소처럼 꼭 필요한 곳만 예외로 두겠습니다.</span></div></div>
     <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L3a">DB 정리가 덜 됐습니다</b><span class="muted" data-i18n="L3b">테이블끼리의 연결 설정(FK)이 빠진 곳이 있고, 테이블마다 문자 정렬 규칙이 섞여 있습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L3c">빠진 설정을 채우고 규칙 통일하기</b><span class="muted" data-i18n="L3d">DB 설계서의 ‘다시 보며 알게 된 점’을 하나씩 지워 가며 정리하고, 바꾼 이유를 커밋 메시지에 남기겠습니다.</span></div></div>
     <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L4a">결제가 끝난 뒤 돌아오는 페이지에서만 주문을 저장합니다</b><span class="muted" data-i18n="L4b">결제 후 바로 브라우저를 닫으면, 결제는 됐는데 주문이 없을 수 있습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L4c">웹훅 공부하기</b><span class="muted" data-i18n="L4d">결제 회사가 결과를 서버에 직접 알려 주는 기능(웹훅)을 받아서, 브라우저와 상관없이 주문이 저장되게 만들고 싶습니다.</span></div></div>
@@ -846,11 +859,11 @@ validatePoint(buyerId, total, usedPoint);
   /* 한/일 전환: 한국어는 HTML 그대로, 일본어만 JA 사전에 적어 둡니다. */
   var JA = {
     // 개요
-    h1:'<span class="k">Kobo</span> — 韓国は Toss Payments、日本は Stripe で決済できるデジタル作品マーケット',
+    h1:'<span class="k">Kobo</span> — バックエンド・決済整合性を中心に設計した日韓デジタル作品マーケット',
     lede:'キャラクター・背景・衣装などのデジタル作品を売り買いできるマーケットです。韓国のユーザーは<b>Toss Payments でウォン</b>、日本のユーザーは<b>Stripe で円</b>の決済を行います。決済から返金、販売者にお金が届くまで、<b>金額が一度も間違わないようにすること</b>にいちばん気を配りました。',
     mDev:'開発者', mDevV:'ユヒョンジ', mPeriod:'開発期間', mPeriodV:'2026.12.01〜12.18 (約3週間)', mType:'開発形態', mTypeV:'個人開発 (AI活用: Claude)', mMail:'メール',
-    treeLabel:'コードのフォルダ構成', fTitle:'フォルダ構成', tC:'リクエストの受付', tS:'処理のルール', tM:'SQLの実行', tD:'データの入れ物', tSec:'ログイン・権限', tE:'エラー処理', tP:'決済会社との連携', tP1:'共通ルール', tP2:'Toss (ウォン)', tP3:'Stripe (円)', fNote:'数字はフォルダ内のクラス数',
-    s1:'決済サービス連携', s2:'DBテーブル', s3:'機能URL', s4:'サービスクラス', s5:'画面', s6:'ユーザーの種類',
+    treeLabel:'コードのフォルダ構成', fTitle:'フォルダ構成', tC:'リクエストの受付', tS:'処理のルール', tM:'SQLの実行', tD:'データの入れ物', tSec:'ログイン・権限', tE:'エラー処理', tP:'決済会社との連携', tP1:'共通ルール', tP2:'Toss (ウォン)', tP3:'Stripe (円)', fNote:'controller〜dtoの数値はクラス数（paymentは決済連携モジュールを別掲）',
+    s1:'決済サービス連携', s2:'DBテーブル', s3:'機能URL', s4:'サービスクラス', s5:'画面', s6:'ユーザー区分<small class="sub2">ゲスト・一般・クリエイター・管理者</small>',
     tocLabel:'目次', tocTitle:'目次', toTop:'最初へ', docsT:'設計書', n1:'全体の構成', n2:'決済の流れ', n3:'データの保存', n4:'状態の変化', n5:'金額を守る', n6:'セキュリティ', n7:'韓・日対応', n8:'問題と解決', n9:'振り返り',
     docsN:'カードをクリックすると設計書が開きます。設計書上部の「ポートフォリオへ」ボタンでこの位置に戻れます。',
     dc1:'要件定義書', dc1d:'<em class="dq">何を作ったか:</em>ユーザーごとの機能一覧と、決済・精算のルール',
@@ -875,7 +888,7 @@ validatePoint(buyerId, total, usedPoint);
     acB:'ブラウザ', acK:'Kobo サーバー', acT:'Toss',
     ta1:'注文画面を開く', ta2:'注文番号を発行', ta3:'決済画面を開く', ta4:'決済完了 → 戻る', ta5:'決済結果を渡す',
     ta6:'★ DBの価格で金額を再計算<br>→ 決済金額と同じか比べる', ta7:'決済の承認をお願い', ta7r:'承認完了', ta8:'注文を保存・ポイントを差し引き<br>・カートを空にする',
-    sb1:'円の決済を開始', sa1:'金額を再計算 → 円に換算<br>(10ウォン = 1円、最低50円)', sa2:'決済ページを作る', sb2:'ページのURL', sb3:'決済ページへ移動', sa3:'決済内容を照会',
+    sb1:'円の決済を開始', sa1:'金額を再計算 → 検証用固定レート換算<br>（10KRW＝1JPY、最小50JPY）', sa2:'決済ページを作る', sb2:'ページのURL', sb3:'決済ページへ移動', sa3:'決済内容を照会',
     sa4:'★ 決済されたか<br>★ 注文番号が同じか<br>★ 円の金額が合っているか', sa5:'返金に使う決済番号(pi_…)と<br>一緒に注文を保存',
     gwT:'決済会社が違っても、同じ方法でキャンセル',
     cap1:'キャンセルの方法を同じ名前にそろえたので、返金のコードは決済番号を見るだけで、正しい会社にキャンセルをお願いできます。',
@@ -886,12 +899,12 @@ validatePoint(buyerId, total, usedPoint);
     t3:'お金に関わるデータはこう保存します',
     dataL:'19テーブルのうち、お金に関わる6つです。会員のポイントと精算残高は <code>member</code> テーブルに持たせ、残高が変わるたびに<b>なぜ変わったのか(注文・精算・チャージ・出金申請)</b>の記録が必ず残るようにしました。',
     eMember:'会員', eRole:'一般・販売者・管理者', ePoint:'保有ポイント', eBal:'精算残高', eStatus:'正常・停止・退会',
-    eOrders:'注文', eBuyer:'購入者', eUid:'注文番号', eTx:'決済番号', eAmt:'合計・ポイント・決済額', eOst:'決済済み・キャンセル',
+    eOrders:'注文', eBuyer:'購入者', eUid:'注文一意キー', eTx:'PG取引ID', eAmt:'合計・ポイント・決済額', eOst:'決済済み・キャンセル',
     eItem:'注文商品', eOrd:'どの注文か', ePrd:'どの作品か', eSel:'販売者', ePrice:'購入時の価格', eIst:'決済・確定・キャンセル',
     eSettle:'精算', eOne:'商品1件につき1回', eFee:'販売価格・手数料・受取額', eRev:'返金時に記録',
     ePayout:'出金申請', eReq:'申請額', ePst:'申請・出金・差し戻し', eAdm:'処理した管理者',
     eCharge:'ポイントチャージ', eWho:'チャージした人', eIdem:'二重チャージ防止', ePay:'決済額', eBonus:'基本・還元ポイント',
-    relLine:'<span>PK = 固有の番号</span><span>FK = 他のテーブルとつながる</span><span>UQ = 同じ値は登録不可</span><span>ピンクの行 = 残高・状態</span>',
+    relLine:'<span>PK = 固有の番号</span><span>FK = 他のテーブルとつながる</span><span>UQ = 同じ値は登録不可</span><span><i class="swatch"></i>強調表示 ＝ 残高・ステータス列</span>',
     dataMore:'残りの13テーブルは、作品・カート・レビュー・通報・お問い合わせ・お知らせ・通知・フォローなどです。全体はデータベース設計書と ERD にあります。',
 
     // 04 상태 변화
@@ -907,12 +920,12 @@ validatePoint(buyerId, total, usedPoint);
     t5:'金額を間違えないための4つの工夫',
     ccL:'決済の機能は、普段はうまく動いても、<b>再読み込みやボタンの二度押し、決済会社からの応答の失敗</b>といった場面で問題が起きやすいものです。それぞれの場面でどう防いだかをまとめました。',
     b1:'二重処理の防止', c1t:'決済完了の画面を再読み込みしたら?', c1d:'同じ決済でポイントが二重に入ってしまう可能性があります。そこで三重に防ぎました。',
-    c1g1:'処理する前に、すでに処理した決済かを先に確認', c1g2:'DBでも、同じ注文番号は二度保存できないように設定', c1g3:'ほぼ同時に2回届いても、2回目はポイントを付与しない', c1g4:'他の会員の注文番号ならエラー',
+    c1g1:'処理する前に、すでに処理した決済かを先に確認', c1g2:'DBでも、同じ注文番号は二度保存できないように設定', c1g3:'ほぼ同時に2回届いても、2回目はポイントを付与しない', c1g4:'別アカウントの注文番号で要求された場合は遮断',
     b2:'処理の順番', c2t:'返金の途中でエラーが起きたら?', c2d:'決済会社に送ったキャンセルのお願いは取り消せません。そこで、DBの処理を先に全部終えてから、決済会社へのキャンセルは<b>一番最後</b>にお願いします。途中で失敗すると、DBの処理はすべて元に戻ります(ロールバック)。',
     c2g1:'返金中の注文は、他のリクエストが触れないようにロック', c2g2:'「決済済み」の注文だけを「キャンセル」に変更', c2g3:'精算金の回収・ポイントの返却・記録・通知', c2g4:'最後に決済会社へキャンセルをお願い',
     b3:'同時リクエスト', c3t:'残高より多く出金を申請したら?', c3d:'「残高の確認」と「残高を減らす」を別々に行うと、その間に別のリクエストが割り込めます。そこでSQLひとつで<b>「残高が足りるときだけ減らす」</b>ようにしました。',
     c3g1:'残高が足りなければ何も変わらずエラー', c3g2:'管理者の処理も「申請中」のときだけ', c3g3:'管理者2人が同時に押しても反映は1回だけ',
-    b4:'金額の再確認', c4t:'画面で金額を書き換えて送ったら?', c4d:'ブラウザから送られる金額は誰でも書き換えられます。そこでサーバーが<b>DBの価格で計算し直し</b>、その値と違えば決済を進めません。',
+    b4:'決済金額の再検証', c4t:'画面で金額を書き換えて送ったら?', c4d:'ブラウザから送られる金額は誰でも書き換えられます。そこでサーバーが<b>DBの価格で計算し直し</b>、その値と違えば決済を進めません。',
     c4g1:'DBの価格で合計を再計算・販売中でない作品は拒否', c4g2:'自分の作品・購入済みの作品は買えない', c4g3:'使うポイントは、持っているポイントと商品合計以下', c4g4:'チャージは1,000ウォン単位、1,000〜500,000ウォン',
 
     // 06 보안
@@ -935,9 +948,9 @@ validatePoint(buyerId, total, usedPoint);
 
     // 08 문제 해결
     t8:'つまずいた問題と解決', lbP:'問題', lbC:'原因', lbS:'解決',
-    i1:'Toss の決済画面が開きませんでした', i1p:'決済ボタンを押すと、決済画面の代わりに「INVALID_PARAMETERS」というエラーが出ました。', i1c:'旧バージョン(v1)で使っていた <code>windowTarget: "popup"</code> の設定が残っていましたが、新しいバージョン(v2)ではこの値が使えませんでした。', i1s:'その設定を消して標準の方法で決済画面を開き、決済が終わったら成功・失敗のページに戻るようにしました。',
+    i1:'Toss決済画面が開きませんでした', i1p:'決済ボタンを押すと、決済画面の代わりに「INVALID_PARAMETERS」というエラーが出ました。', i1c:'旧バージョン(v1)で使っていた <code>windowTarget: "popup"</code> の設定が残っていましたが、新しいバージョン(v2)ではこの値が使えませんでした。', i1s:'その設定を消して標準の方法で決済画面を開き、決済が終わったら成功・失敗のページに戻るようにしました。',
     i2:'再読み込みするとポイントがまた入る可能性がありました', i2p:'決済完了のページを再読み込みすると、同じ決済でポイントがもう一度付与される可能性がありました。', i2c:'「承認 → 付与」だけで、すでに処理した決済かを確かめる段階がありませんでした。', i2s:'処理の前に先に確認し、DBでも同じ注文番号が二度保存されないように防ぎました。(05 参照)',
-    i3:'返金中にエラーが出るとデータがずれる可能性がありました', i3p:'決済会社では返金されたのにDBの処理が失敗すると、お金は返したのに注文は「決済済み」のまま残る可能性がありました。', i3c:'決済会社に送ったお願いは、DBのように元に戻す(ロールバック)ことができません。', i3s:'決済会社へのキャンセルのお願いを一番最後に移し、処理中の注文はロックして他のリクエストが触れないようにしました。',
+    i3:'返金中にエラーが出るとデータがずれる可能性がありました', i3p:'PG側の取消成功後にDB更新が失敗すると、状態が不整合になる恐れがありました。', i3c:'決済会社に送ったお願いは、DBのように元に戻す(ロールバック)ことができません。', i3s:'決済会社へのキャンセルのお願いを一番最後に移し、処理中の注文はロックして他のリクエストが触れないようにしました。',
     i4:'言語を切り替えると画面がぶれていました', i4p:'韓国語と日本語を切り替えるたびに、文字の大きさや行の間隔が少しずつ変わっていました。', i4c:'使っていた日本語フォント(Noto Sans JP)にハングルがなく、韓国語だけ別のフォントで表示されていました。', i4s:'ハングルと日本語の両方が入った Pretendard JP フォントに統一しました。',
 
     // 09 돌아보며
@@ -948,12 +961,12 @@ validatePoint(buyerId, total, usedPoint);
     lr2:'順番ひとつでデータがずれることがありました', lr2d:'返金機能を作りながら、決済会社に送ったお願いは取り消せないことを初めて知りました。何を先に処理すべきか、初めて深く考えた経験でした。',
     lr3:'詰まったらまず公式ドキュメントを見ます', lr3d:'Toss の決済画面のエラーでブログ記事ばかり見てしばらく迷った末、公式ドキュメントのバージョンごとの変更点で答えを見つけました。それ以来、まずドキュメントを確認する習慣がつきました。',
     lr4:'読み直して初めて見えるものがありました', lr4d:'ポートフォリオ用に設計書をまとめる中で、テーブル同士のつながりの設定(FK)が抜けている所など、作るときに見落としていた点に気づきました。作って終わりにせず、振り返る時間が必要だと感じました。',
-    fxT:'心残りな点と直したい点', nowL:'今', nextL:'こうしてみたい',
-    L1a:'テストコードがほとんどありません', L1b:'決済・返金はテスト用のキーで実際に操作して確認しました。', L1c:'JUnit・Mockito を学んで、まず決済から', L1d:'本物の決済会社の代わりに偽物のオブジェクトを入れて、二重決済・金額の不一致・返金失敗などの場面をテストとして残したいです。',
-    L2a:'CSRF 保護をオフにしています', L2b:'他のサイトからこっそりリクエストを送る攻撃を防ぐ機能ですが、開発中にフォーム送信がブロックされたので、ひとまずオフにしています。', L2c:'仕組みからきちんと理解して、再びオンにする', L2d:'Spring Security がどう動くかを勉強してからオンに戻し、決済会社から戻ってくるURLなど本当に必要な所だけを例外にします。',
+    fxT:'今後の改善点', nowL:'現状', nextL:'改善方針',
+    L1a:'テストコードがほとんどありません', L1b:'決済・返金はテスト用のキーで実際に操作して確認しました。', L1c:'JUnit 5・Mockitoによる決済・返金コアロジックの単体テスト作成', L1d:'本物の決済会社の代わりにテスト用のオブジェクトを使い、二重決済・金額の不一致・返金失敗などのケースをテストで確認できるようにする予定です。',
+    L2a:'CSRF 保護をオフにしています', L2b:'他のサイトからこっそりリクエストを送る攻撃を防ぐ機能ですが、開発中にフォーム送信がブロックされたので、ひとまずオフにしています。', L2c:'仕組みを理解したうえで再び有効化', L2d:'Spring Security がどう動くかを勉強してからオンに戻し、決済会社から戻ってくるURLなど本当に必要な所だけを例外にします。',
     L3a:'DBの整理が不十分です', L3b:'テーブル同士のつながりの設定(FK)が抜けている所があり、テーブルごとに文字の並び順のルールが混ざっています。', L3c:'抜けている設定を補い、ルールを統一する', L3d:'DB設計書の「見直して気づいたこと」をひとつずつ消しながら整理し、変更の理由をコミットメッセージに残します。',
-    L4a:'決済後に戻ってくるページでしか注文を保存していません', L4b:'決済の直後にブラウザを閉じると、決済は済んだのに注文がない状態になり得ます。', L4c:'Webhook を勉強する', L4d:'決済会社が結果をサーバーに直接知らせてくれる機能(Webhook)を受け取り、ブラウザに関係なく注文が保存されるようにしたいです。',
-    L5a:'為替レートが固定値(10ウォン = 1円)です', L5b:'実際のレートとずれがあり、決済したときのレートも残りません。', L5c:'為替APIとの連携', L5d:'決済したときのレートを注文と一緒に保存し、返金するときも同じ値を使えるようにしたいです。',
+    L4a:'決済後に戻ってくるページでしか注文を保存していません', L4b:'決済の直後にブラウザを閉じると、決済は済んだのに注文がない状態になり得ます。', L4c:'Webhook を勉強する', L4d:'決済会社が結果をサーバーに直接通知する仕組み(Webhook)を受け取り、ブラウザに関係なく注文が保存されるようにする予定です。',
+    L5a:'為替レートが固定値(10ウォン = 1円)です', L5b:'実際のレートとずれがあり、決済したときのレートも残りません。', L5c:'為替APIとの連携', L5d:'決済時のレートを注文と一緒に保存し、返金時にも同じ値を使う予定です。',
     stdT:'これから勉強したいこと・作ってみたいもの',
     sd1:'勉強すること', sd1a:'テストコード (JUnit 5、Mockito)', sd1b:'JPA — 同じ機能を MyBatis と比べてみる', sd1c:'Docker とクラウドへのデプロイ (AWS)', sd1d:'Webhook、同時に届くリクエストのテスト',
     sd2:'Kobo に加えてみたい機能', sd2a:'注文の中の一部の作品だけを返金', sd2b:'クリエイターが作る割引クーポン', sd2c:'毎月自動で決済される支援(サブスク)', sd2d:'タグで探せる検索',
