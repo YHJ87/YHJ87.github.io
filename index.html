@@ -269,6 +269,7 @@ figcaption{font-size:.78rem;color:var(--ink-soft);margin-top:8px}
 .dcard__no{font-family:var(--logo);font-size:.7rem;color:var(--ink-faint)}
 .dcard b{font-size:.95rem}
 .dcard span.d{font-size:.78rem;color:var(--ink-soft);flex:1}
+.dcard span.d .dq{display:block;font-style:normal;font-weight:600;color:var(--ink);margin-bottom:2px}
 .dcard i{font-style:normal;font-size:.78rem;font-weight:700;align-self:flex-end}
 
 footer{margin-top:96px;border-top:1px solid var(--line)}
@@ -454,10 +455,10 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
   <h3 class="sub" id="docs" data-i18n="docsT">설계서</h3>
   <p class="docs-note" data-i18n="docsN">카드를 누르면 설계서가 열립니다. 설계서 위쪽의 ‘포트폴리오로’ 버튼을 누르면 이 위치로 돌아옵니다.</p>
   <div class="docs">
-    <a class="dcard" href="docs/requirements.html" style="--c:var(--strawberry)"><span class="dcard__no">DOC 01</span><b data-i18n="dc1">요구사항 정의서</b><span class="d" data-i18n="dc1d">무엇을 만들었나: 사용자별 기능 목록과 결제·정산 규칙</span><i>→</i></a>
-    <a class="dcard" href="docs/system.html" style="--c:var(--mint)"><span class="dcard__no">DOC 02</span><b data-i18n="dc2">시스템 설계서</b><span class="d" data-i18n="dc2d">어떻게 움직이나: 전체 구조, 페이지별 권한, 처리 순서</span><i>→</i></a>
-    <a class="dcard" href="docs/database.html" style="--c:var(--butter)"><span class="dcard__no">DOC 03</span><b data-i18n="dc3">데이터베이스 설계서</b><span class="d" data-i18n="dc3d">무엇을 저장하나: 19개 테이블과 각 항목의 뜻</span><i>→</i></a>
-    <a class="dcard" href="docs/erd.html" style="--c:var(--lilac)"><span class="dcard__no">DOC 04</span><b>ERD</b><span class="d" data-i18n="dc4d">테이블끼리 어떻게 연결되나: 그림 한 장으로</span><i>→</i></a>
+    <a class="dcard" href="docs/requirements.html" style="--c:var(--strawberry)"><span class="dcard__no">DOC 01</span><b data-i18n="dc1">요구사항 정의서</b><span class="d" data-i18n="dc1d"><em class="dq">무엇을 만들었나:</em>사용자별 기능 목록과 결제·정산 규칙</span><i>→</i></a>
+    <a class="dcard" href="docs/system.html" style="--c:var(--mint)"><span class="dcard__no">DOC 02</span><b data-i18n="dc2">시스템 설계서</b><span class="d" data-i18n="dc2d"><em class="dq">어떻게 움직이나:</em>전체 구조, 페이지별 권한, 처리 순서</span><i>→</i></a>
+    <a class="dcard" href="docs/database.html" style="--c:var(--butter)"><span class="dcard__no">DOC 03</span><b data-i18n="dc3">데이터베이스 설계서</b><span class="d" data-i18n="dc3d"><em class="dq">무엇을 저장하나:</em>19개 테이블과 각 항목의 뜻</span><i>→</i></a>
+    <a class="dcard" href="docs/erd.html" style="--c:var(--lilac)"><span class="dcard__no">DOC 04</span><b>ERD</b><span class="d" data-i18n="dc4d"><em class="dq">테이블끼리 어떻게 연결되나:</em>그림 한 장으로</span><i>→</i></a>
   </div>
 
   <h3 class="sub" data-i18n="demoT">시연 영상</h3>
@@ -852,10 +853,10 @@ validatePoint(buyerId, total, usedPoint);
     s1:'決済サービス連携', s2:'DBテーブル', s3:'機能URL', s4:'サービスクラス', s5:'画面', s6:'ユーザーの種類',
     tocLabel:'目次', tocTitle:'目次', toTop:'最初へ', docsT:'設計書', n1:'全体の構成', n2:'決済の流れ', n3:'データの保存', n4:'状態の変化', n5:'金額を守る', n6:'セキュリティ', n7:'韓・日対応', n8:'問題と解決', n9:'振り返り',
     docsN:'カードをクリックすると設計書が開きます。設計書上部の「ポートフォリオへ」ボタンでこの位置に戻れます。',
-    dc1:'要件定義書', dc1d:'何を作ったか: ユーザーごとの機能一覧と、決済・精算のルール',
-    dc2:'システム設計書', dc2d:'どう動くか: 全体の構成、ページごとの権限、処理の順番',
-    dc3:'データベース設計書', dc3d:'何を保存するか: 19テーブルと各項目の意味',
-    dc4d:'テーブル同士がどうつながるか: 1枚の図で',
+    dc1:'要件定義書', dc1d:'<em class="dq">何を作ったか:</em>ユーザーごとの機能一覧と、決済・精算のルール',
+    dc2:'システム設計書', dc2d:'<em class="dq">どう動くか:</em>全体の構成、ページごとの権限、処理の順番',
+    dc3:'データベース設計書', dc3d:'<em class="dq">何を保存するか:</em>19テーブルと各項目の意味',
+    dc4d:'<em class="dq">テーブル同士がどうつながるか:</em>1枚の図で',
     demoT:'デモ動画', demoSoon:'動画を準備中です', demoSoon2:'ウォン決済 → 円決済 → ポイントチャージ → 管理者による返金の順に収録予定です',
 
     // 01 전체 구조
