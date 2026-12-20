@@ -11,7 +11,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-
+/* =====================================================================
+   Kobo Portfolio
+   - 색·글꼴은 Kobo 서비스(style.css)와 같은 값
+   - 규칙: 바탕은 하얗고 여백은 넉넉하게. 진한 잉크색 테두리는 '눌러볼 수 있는 것'에만
+     (설계서 카드, 언어 버튼). 나머지는 옅은 선과 파스텔 바탕으로만 구분해요.
+   - 귀여운 포인트: 로고 얼굴, 기울어진 섹션 번호, 숫자의 둥근 글꼴
+   ===================================================================== */
 :root{
   --ink:#2b2745; --ink-soft:#6a6585; --ink-faint:#9a95b3;
   --line:#ece7f8; --line-strong:#d9d2ef;
@@ -60,7 +66,7 @@ main{min-width:0;padding-bottom:24px}
 
 
 /* ---------- 첫 화면 ---------- */
-.hero{padding:56px 0 0;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:48px;align-items:center}
+.hero{padding:56px 0 0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;align-items:center}
 .eyebrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
 .tag{font-size:.7rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft)}
 .hero h1{font-size:clamp(1.45rem,2.6vw,1.9rem);font-weight:700;margin-bottom:14px;letter-spacing:-.01em}
@@ -73,13 +79,26 @@ main{min-width:0;padding-bottom:24px}
 .meta dd{margin:0;font-weight:600}
 .meta a{text-decoration-color:var(--strawberry);text-underline-offset:3px}
 
-/* 폴더 구조 카드 */
-.tree{white-space:pre;overflow-x:auto;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);border-radius:var(--r-lg);padding:16px 18px;font-family:var(--mono);font-size:.72rem;line-height:1.8;box-shadow:4px 4px 0 var(--lilac-soft)}
-.tree__bar{white-space:normal;display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--line-strong);color:var(--ink-faint);font-size:.7rem}
-.tree__bar svg{width:16px;height:16px}
-.tree .d{color:var(--ink);font-weight:600}
-.tree .p{color:var(--mint-ink)}
-.tree .n{color:var(--ink-faint)}
+/* 코드 폴더 구성 카드 */
+.folders{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 16px 12px;box-shadow:4px 4px 0 var(--lilac-soft);font-size:.8rem}
+.folders__head{display:flex;align-items:center;gap:8px;padding-bottom:10px;margin-bottom:6px;border-bottom:1px dashed var(--line-strong)}
+.folders__head svg{width:18px;height:18px;flex:none}
+.folders__head b{font-size:.84rem;white-space:nowrap}
+.folders__head span{margin-left:auto;font-family:var(--mono);font-size:.64rem;color:var(--ink-faint)}
+.folders ul{list-style:none;margin:0;padding:0}
+.folders li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid var(--line)}
+.folders li:last-child{border-bottom:0}
+.folders code{background:none;padding:0;font-size:.74rem;font-weight:600;color:var(--ink)}
+.folders li > span:not(.fc){color:var(--ink-soft);font-size:.76rem;white-space:nowrap}
+.fc{font-family:var(--logo);font-weight:600;font-size:.72rem;color:var(--ink-faint);min-width:18px;text-align:right}
+.folders__pay{margin:6px 0;padding:9px 10px;border-radius:var(--r-md);background:var(--mint-soft)}
+.folders__pay > div{display:flex;align-items:center;gap:8px}
+.folders__pay > div span{font-size:.76rem;font-weight:600;color:var(--mint-ink)}
+.folders__pay p{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}
+.chip{font-size:.66rem;padding:1px 7px;border-radius:999px;background:#fff;color:var(--ink-soft);white-space:nowrap}
+.chip small{font-size:.6rem;color:var(--ink-faint)}
+.chip--toss{color:var(--mint-ink)}.chip--stripe{color:#5b4fb0}
+.folders__note{margin:6px 2px 0;font-size:.64rem;color:var(--ink-faint);text-align:right}
 
 /* 숫자 */
 .stats{display:grid;grid-template-columns:repeat(6,1fr);margin:40px 0 0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -260,7 +279,7 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
 /* ---------- 반응형 ---------- */
 @media (max-width:900px){
   .hero{grid-template-columns:1fr;gap:28px}
-  .tree{max-width:340px}
+  .folders{max-width:360px}
   .docs{grid-template-columns:1fr 1fr}
 }
 @media (max-width:820px){
@@ -391,24 +410,30 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
       <h1 data-i18n="h1"><span class="k">Kobo</span> — 한국은 토스페이먼츠, 일본은 Stripe로 결제하는 디지털 작품 마켓</h1>
       <p class="hero__lede" data-i18n="lede">캐릭터·배경·의상 같은 디지털 작품을 사고팔 수 있는 마켓입니다. 한국 사용자는 <b>토스페이먼츠로 원화</b>, 일본 사용자는 <b>Stripe로 엔화</b> 결제를 합니다. 결제부터 환불, 판매자에게 돈이 전달되기까지 <b>금액이 한 번도 틀리지 않게 만드는 것</b>에 가장 신경 썼습니다.</p>
       <dl class="meta">
-        <div><dt data-i18n="mType">형태</dt><dd data-i18n="mTypeV">개인 프로젝트 (기획 · 백엔드 · 화면 모두 혼자)</dd></div>
-        <!-- TODO: 개발 기간 -->
-        <div><dt data-i18n="mPeriod">기간</dt><dd>2026.12.01 – 2026.12.18</dd></div>
-        <!-- TODO: 이메일 -->
-        <div><dt>Email</dt><dd><a href="mailto:you@example.com">hyunji.yoo01@gmail.com</a></dd></div>
+        <div><dt data-i18n="mDev">개발자</dt><dd data-i18n="mDevV">유현지</dd></div>
+        <div><dt data-i18n="mPeriod">개발 기간</dt><dd data-i18n="mPeriodV">2026.12.01 ~ 12.18 (약 3주)</dd></div>
+        <div><dt data-i18n="mType">개발 형태</dt><dd data-i18n="mTypeV">개인 개발 (AI 활용: Claude)</dd></div>
+        <div><dt data-i18n="mMail">메일</dt><dd><a href="mailto:hyunji.yoo01@gmail.com">hyunji.yoo01@gmail.com</a></dd></div>
       </dl>
     </div>
-    <div class="tree" aria-label="폴더 구조" data-i18n-aria="treeLabel"><div class="tree__bar"><svg aria-hidden="true"><use href="#kobo"/></svg>com.kobo.kobo</div><span class="d">config/</span>      <span class="n">Security · Interceptor</span>
-<span class="d">controller/</span>  <span class="n">20</span>
-<span class="d">service/</span>     <span class="n">26</span>
-<span class="d">mapper/</span>      <span class="n">19 + XML</span>
-<span class="d">dto/</span>         <span class="n">43</span>
-<span class="d p">payment/</span>
- ├ <span class="p">PaymentGateway</span>
- ├ <span class="p">TossPaymentGateway</span>
- └ <span class="p">StripePaymentGateway</span>
-<span class="d">security/</span>    <span class="n">UserDetails</span>
-<span class="d">exception/</span></div>
+    <div class="folders" aria-label="코드 폴더 구성" data-i18n-aria="treeLabel">
+      <div class="folders__head"><svg aria-hidden="true"><use href="#kobo"/></svg><b data-i18n="fTitle">코드 폴더 구성</b><span>com.kobo.kobo</span></div>
+      <ul>
+      <li><code>controller/</code><span data-i18n="tC">요청 받기</span><span class="fc">20</span></li>
+      <li><code>service/</code><span data-i18n="tS">처리 규칙</span><span class="fc">26</span></li>
+      <li><code>mapper/</code><span data-i18n="tM">SQL 실행</span><span class="fc">19</span></li>
+      <li><code>dto/</code><span data-i18n="tD">데이터 상자</span><span class="fc">43</span></li>
+      </ul>
+      <div class="folders__pay">
+        <div><code>payment/</code><span data-i18n="tP">결제 회사 연동</span></div>
+        <p><span class="chip">PaymentGateway <small data-i18n="tP1">공통 규칙</small></span><span class="chip chip--toss" data-i18n="tP2">토스 (원화)</span><span class="chip chip--stripe" data-i18n="tP3">Stripe (엔화)</span></p>
+      </div>
+      <ul>
+      <li><code>config/ · security/</code><span data-i18n="tSec">로그인 · 권한</span><span class="fc"></span></li>
+      <li><code>exception/</code><span data-i18n="tE">오류 처리</span><span class="fc"></span></li>
+      </ul>
+      <p class="folders__note" data-i18n="fNote">숫자는 폴더 안의 클래스 수</p>
+    </div>
   </div>
 
   <div class="stats">
@@ -822,7 +847,8 @@ validatePoint(buyerId, total, usedPoint);
     // 개요
     h1:'<span class="k">Kobo</span> — 韓国は Toss Payments、日本は Stripe で決済できるデジタル作品マーケット',
     lede:'キャラクター・背景・衣装などのデジタル作品を売り買いできるマーケットです。韓国のユーザーは<b>Toss Payments でウォン</b>、日本のユーザーは<b>Stripe で円</b>の決済を行います。決済から返金、販売者にお金が届くまで、<b>金額が一度も間違わないようにすること</b>にいちばん気を配りました。',
-    mType:'形態', mTypeV:'個人プロジェクト (企画・バックエンド・画面をすべて一人で)', mPeriod:'期間', treeLabel:'フォルダ構成',
+    mDev:'開発者', mDevV:'ユヒョンジ', mPeriod:'開発期間', mPeriodV:'2026.12.01〜12.18 (約3週間)', mType:'開発形態', mTypeV:'個人開発 (AI活用: Claude)', mMail:'メール',
+    treeLabel:'コードのフォルダ構成', fTitle:'フォルダ構成', tC:'リクエストの受付', tS:'処理のルール', tM:'SQLの実行', tD:'データの入れ物', tSec:'ログイン・権限', tE:'エラー処理', tP:'決済会社との連携', tP1:'共通ルール', tP2:'Toss (ウォン)', tP3:'Stripe (円)', fNote:'数字はフォルダ内のクラス数',
     s1:'決済サービス連携', s2:'DBテーブル', s3:'機能URL', s4:'サービスクラス', s5:'画面', s6:'ユーザーの種類',
     tocLabel:'目次', tocTitle:'目次', toTop:'最初へ', docsT:'設計書', n1:'全体の構成', n2:'決済の流れ', n3:'データの保存', n4:'状態の変化', n5:'金額を守る', n6:'セキュリティ', n7:'韓・日対応', n8:'問題と解決', n9:'振り返り',
     docsN:'カードをクリックすると設計書が開きます。設計書上部の「ポートフォリオへ」ボタンでこの位置に戻れます。',
