@@ -11,13 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* =====================================================================
-   Kobo Portfolio
-   - 색·글꼴은 Kobo 서비스(style.css)와 같은 값
-   - 규칙: 바탕은 하얗고 여백은 넉넉하게. 진한 잉크색 테두리는 '눌러볼 수 있는 것'에만
-     (설계서 카드, 언어 버튼). 나머지는 옅은 선과 파스텔 바탕으로만 구분해요.
-   - 귀여운 포인트: 로고 얼굴, 기울어진 섹션 번호, 숫자의 둥근 글꼴
-   ===================================================================== */
+
 :root{
   --ink:#2b2745; --ink-soft:#6a6585; --ink-faint:#9a95b3;
   --line:#ece7f8; --line-strong:#d9d2ef;
@@ -33,7 +27,7 @@
   --wrap:1040px;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:116px;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
 body{overflow-x:clip;margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
 :lang(ko){word-break:keep-all}
 :lang(ja){line-break:strict}
@@ -64,13 +58,6 @@ code{font-family:var(--mono);font-size:.82em;background:var(--lilac-soft);paddin
 .layout{max-width:var(--wrap);margin:0 auto;padding:0 24px}
 main{min-width:0;padding-bottom:24px}
 
-/* 가로 목차 (상단 바 아래에 붙어서 따라와요) */
-.toc{position:sticky;top:56px;z-index:20;margin:40px calc(50% - 50vw) 0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.toc ol{list-style:none;margin:0 auto;padding:0 18px;max-width:var(--wrap);display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-.toc ol::-webkit-scrollbar{display:none}
-.toc a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink-soft);font-size:.88rem;padding:13px 10px 11px;border-bottom:2px solid transparent}
-.toc a:hover{color:var(--ink)}
-.toc a.on{color:var(--ink);font-weight:700;border-bottom-color:var(--strawberry)}
 
 /* ---------- 첫 화면 ---------- */
 .hero{padding:56px 0 0;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:48px;align-items:center}
@@ -292,8 +279,6 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
   .layout,.topbar__in{padding:0 16px}
   .hero{padding-top:36px}
   section{padding-top:64px}
-  .toc ol{padding:0 8px}
-  .toc a{font-size:.84rem;padding:12px 8px 10px}
   .erd{grid-template-columns:1fr}
   .sm__row{grid-template-columns:1fr;gap:6px}
   .layer{grid-template-columns:1fr;gap:0}
@@ -302,6 +287,34 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
   .msg span{white-space:normal;margin:0 -24px;overflow-wrap:anywhere}
   .logo small{display:none}
   .docs{grid-template-columns:1fr}
+}
+
+/* ---------- 목차: 왼쪽 사이드 + 상단 '목차' 버튼 (같은 버튼 목록) ---------- */
+.layout{max-width:1200px;display:grid;grid-template-columns:188px minmax(0,1fr);gap:48px}
+.topbar__in,.footer__in{max-width:1200px}
+.side{position:sticky;top:80px;align-self:start;padding:56px 0 24px}
+.side__title{font-size:.7rem;font-weight:700;letter-spacing:.08em;color:var(--ink-faint);margin:0 0 10px 4px}
+.navlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.navlist a{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:.86rem;color:var(--ink-soft);padding:7px 12px 7px 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:border-color .15s,transform .15s,box-shadow .15s}
+.navlist .no{flex:none;min-width:30px;text-align:center;font-family:var(--logo);font-weight:600;font-size:.68rem;padding:1px 6px;border-radius:999px;background:var(--lilac-soft);color:#5b4fb0}
+.navlist a:hover,.navlist a:focus-visible{border-color:var(--ink);color:var(--ink);outline:none}
+.navlist a.on{border:1.5px solid var(--ink);color:var(--ink);font-weight:700;box-shadow:3px 3px 0 var(--strawberry-soft);transform:translate(-1px,-1px)}
+.navlist a.on .no{background:var(--strawberry-soft);color:var(--strawberry-ink)}
+
+.menu-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:.8rem;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:3px 12px 3px 10px;cursor:pointer}
+.menu-btn svg{width:14px;height:14px}
+.menu-btn[aria-expanded="true"]{background:var(--ink);color:#fff}
+.topbar{position:sticky}
+.menu{position:absolute;left:0;right:0;top:100%;background:rgba(255,255,255,.98);border-bottom:1px solid var(--line);box-shadow:0 12px 24px -16px rgba(43,39,69,.25)}
+.menu[hidden]{display:none}
+.navlist--grid{max-width:1200px;margin:0 auto;padding:14px 24px 18px;grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:1080px){
+  .layout{grid-template-columns:1fr;gap:0}
+  .side{display:none}
+  .navlist--grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .navlist--grid{grid-template-columns:1fr 1fr;padding:12px 16px 16px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 </style>
@@ -323,7 +336,8 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
   <div class="topbar__in">
     <a href="#top" class="logo" aria-label="Kobo"><svg class="mark" aria-hidden="true"><use href="#kobo"/></svg>Kobo<small>Backend Portfolio</small></a>
     <div class="top-links">
-      <!-- TODO: 본인 GitHub 주소 -->
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span data-i18n="tocTitle">목차</span></button>
+            <!-- TODO: 본인 GitHub 주소 -->
       <a href="https://github.com/YOUR_ID/kobo" target="_blank" rel="noopener">GitHub ↗</a>
       <div class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="ko" aria-pressed="true">KO</button>
@@ -331,9 +345,39 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
       </div>
     </div>
   </div>
+  <div class="menu" id="menu" hidden>
+    <ol class="navlist navlist--grid">
+      <li><a href="#docs"><span class="no">DOC</span><span data-i18n="docsT">설계서</span></a></li>
+      <li><a href="#arch"><span class="no">01</span><span data-i18n="n1">전체 구조</span></a></li>
+      <li><a href="#pay"><span class="no">02</span><span data-i18n="n2">결제 흐름</span></a></li>
+      <li><a href="#data"><span class="no">03</span><span data-i18n="n3">데이터 저장</span></a></li>
+      <li><a href="#state"><span class="no">04</span><span data-i18n="n4">상태 변화</span></a></li>
+      <li><a href="#cc"><span class="no">05</span><span data-i18n="n5">금액 지키기</span></a></li>
+      <li><a href="#sec"><span class="no">06</span><span data-i18n="n6">보안</span></a></li>
+      <li><a href="#i18n"><span class="no">07</span><span data-i18n="n7">한·일 지원</span></a></li>
+      <li><a href="#issues"><span class="no">08</span><span data-i18n="n8">문제 해결</span></a></li>
+      <li><a href="#limits"><span class="no">09</span><span data-i18n="n9">돌아보며</span></a></li>
+    </ol>
+  </div>
 </header>
 
 <div class="layout" id="top">
+<aside class="side" aria-label="목차" data-i18n-aria="tocLabel">
+  <p class="side__title" data-i18n="tocTitle">목차</p>
+  <ol class="navlist">
+      <li><a href="#top"><span class="no">↑</span><span data-i18n="toTop">처음으로</span></a></li>
+      <li><a href="#docs"><span class="no">DOC</span><span data-i18n="docsT">설계서</span></a></li>
+      <li><a href="#arch"><span class="no">01</span><span data-i18n="n1">전체 구조</span></a></li>
+      <li><a href="#pay"><span class="no">02</span><span data-i18n="n2">결제 흐름</span></a></li>
+      <li><a href="#data"><span class="no">03</span><span data-i18n="n3">데이터 저장</span></a></li>
+      <li><a href="#state"><span class="no">04</span><span data-i18n="n4">상태 변화</span></a></li>
+      <li><a href="#cc"><span class="no">05</span><span data-i18n="n5">금액 지키기</span></a></li>
+      <li><a href="#sec"><span class="no">06</span><span data-i18n="n6">보안</span></a></li>
+      <li><a href="#i18n"><span class="no">07</span><span data-i18n="n7">한·일 지원</span></a></li>
+      <li><a href="#issues"><span class="no">08</span><span data-i18n="n8">문제 해결</span></a></li>
+      <li><a href="#limits"><span class="no">09</span><span data-i18n="n9">돌아보며</span></a></li>
+  </ol>
+</aside>
 
 <main>
 
@@ -349,9 +393,9 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
       <dl class="meta">
         <div><dt data-i18n="mType">형태</dt><dd data-i18n="mTypeV">개인 프로젝트 (기획 · 백엔드 · 화면 모두 혼자)</dd></div>
         <!-- TODO: 개발 기간 -->
-        <div><dt data-i18n="mPeriod">기간</dt><dd>2026.00 – 2026.00</dd></div>
+        <div><dt data-i18n="mPeriod">기간</dt><dd>2026.12.01 – 2026.12.18</dd></div>
         <!-- TODO: 이메일 -->
-        <div><dt>Email</dt><dd><a href="mailto:you@example.com">you@example.com</a></dd></div>
+        <div><dt>Email</dt><dd><a href="mailto:you@example.com">hyunji.yoo01@gmail.com</a></dd></div>
       </dl>
     </div>
     <div class="tree" aria-label="폴더 구조" data-i18n-aria="treeLabel"><div class="tree__bar"><svg aria-hidden="true"><use href="#kobo"/></svg>com.kobo.kobo</div><span class="d">config/</span>      <span class="n">Security · Interceptor</span>
@@ -378,20 +422,7 @@ footer{margin-top:96px;border-top:1px solid var(--line)}
 
 </div>
 
-<nav class="toc" aria-label="목차" data-i18n-aria="tocLabel">
-    <ol>
-      <li><a href="#docs" data-i18n="docsT">설계서</a></li>
-      <li><a href="#arch" data-i18n="n1">전체 구조</a></li>
-      <li><a href="#pay" data-i18n="n2">결제 흐름</a></li>
-      <li><a href="#data" data-i18n="n3">데이터 저장</a></li>
-      <li><a href="#state" data-i18n="n4">상태 변화</a></li>
-      <li><a href="#cc" data-i18n="n5">금액 지키기</a></li>
-      <li><a href="#sec" data-i18n="n6">보안</a></li>
-      <li><a href="#i18n" data-i18n="n7">한·일 지원</a></li>
-      <li><a href="#issues" data-i18n="n8">문제 해결</a></li>
-      <li><a href="#limits" data-i18n="n9">돌아보며</a></li>
-    </ol>
-</nav>
+
 
 <div>
 
@@ -793,7 +824,7 @@ validatePoint(buyerId, total, usedPoint);
     lede:'キャラクター・背景・衣装などのデジタル作品を売り買いできるマーケットです。韓国のユーザーは<b>Toss Payments でウォン</b>、日本のユーザーは<b>Stripe で円</b>の決済を行います。決済から返金、販売者にお金が届くまで、<b>金額が一度も間違わないようにすること</b>にいちばん気を配りました。',
     mType:'形態', mTypeV:'個人プロジェクト (企画・バックエンド・画面をすべて一人で)', mPeriod:'期間', treeLabel:'フォルダ構成',
     s1:'決済サービス連携', s2:'DBテーブル', s3:'機能URL', s4:'サービスクラス', s5:'画面', s6:'ユーザーの種類',
-    tocLabel:'目次', docsT:'設計書', n1:'全体の構成', n2:'決済の流れ', n3:'データの保存', n4:'状態の変化', n5:'金額を守る', n6:'セキュリティ', n7:'韓・日対応', n8:'問題と解決', n9:'振り返り',
+    tocLabel:'目次', tocTitle:'目次', toTop:'最初へ', docsT:'設計書', n1:'全体の構成', n2:'決済の流れ', n3:'データの保存', n4:'状態の変化', n5:'金額を守る', n6:'セキュリティ', n7:'韓・日対応', n8:'問題と解決', n9:'振り返り',
     docsN:'カードをクリックすると設計書が開きます。設計書上部の「ポートフォリオへ」ボタンでこの位置に戻れます。',
     dc1:'要件定義書', dc1d:'何を作ったか: ユーザーごとの機能一覧と、決済・精算のルール',
     dc2:'システム設計書', dc2d:'どう動くか: 全体の構成、ページごとの権限、処理の順番',
@@ -929,31 +960,41 @@ validatePoint(buyerId, total, usedPoint);
   setLang(start);
 
   /* 목차: 지금 읽는 섹션 표시 */
-  var links = document.querySelectorAll('.toc a');
+  /* 목차: 사이드와 상단 메뉴가 같은 목록을 써요. 지금 읽는 섹션을 둘 다 표시해요. */
+  var links = document.querySelectorAll('.navlist a');
   var map = {};
-  links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
-  /* 화면 위쪽(목차 바로 아래)을 지난 마지막 섹션을 '지금 읽는 곳'으로 표시 */
+  links.forEach(function(a){
+    var id = a.getAttribute('href').slice(1);
+    if (id === 'top') return;
+    (map[id] = map[id] || []).push(a);
+  });
   var ids = Object.keys(map);
   var current = null, ticking = false;
   function update(){
     ticking = false;
-    var line = 140, found = null;
+    var found = null;
     ids.forEach(function(id){
       var el = document.getElementById(id);
-      if (el && el.getBoundingClientRect().top <= line) found = id;
+      if (el && el.getBoundingClientRect().top <= 120) found = id;
     });
     if (found === current) return;
     current = found;
-    links.forEach(function(a){ a.classList.remove('on'); });
-    var cur = map[found];
-    if (cur) {
-      cur.classList.add('on');
-      var ol = cur.closest('ol');
-      ol.scrollTo({ left: cur.offsetLeft - (ol.clientWidth - cur.offsetWidth) / 2, behavior: 'smooth' });
-    }
+    links.forEach(function(a){ a.classList.remove('on'); a.removeAttribute('aria-current'); });
+    (map[found] || []).forEach(function(a){ a.classList.add('on'); a.setAttribute('aria-current', 'true'); });
   }
   window.addEventListener('scroll', function(){ if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   update();
+
+  var btn = document.querySelector('.menu-btn');
+  var menu = document.getElementById('menu');
+  function setMenu(open){
+    btn.setAttribute('aria-expanded', String(open));
+    menu.hidden = !open;
+  }
+  btn.addEventListener('click', function(e){ e.stopPropagation(); setMenu(menu.hidden); });
+  menu.addEventListener('click', function(e){ if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('click', function(e){ if (!menu.hidden && !menu.contains(e.target)) setMenu(false); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !menu.hidden) { setMenu(false); btn.focus(); } });
 })();
 </script>
 </body>
