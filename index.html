@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kobo — 멀티 PG 결제 백엔드 포트폴리오</title>
-<meta name="description" content="Toss Payments(KRW)와 Stripe(JPY)를 하나의 주문 도메인에 연결한 Spring Boot 디지털 작품 마켓 Kobo의 기술 포트폴리오">
+<title>Kobo — 한·일 결제 디지털 작품 마켓 포트폴리오</title>
+<meta name="description" content="한국은 토스페이먼츠, 일본은 Stripe로 결제하는 디지털 작품 마켓 Kobo의 백엔드 포트폴리오 (Spring Boot · MyBatis · MySQL)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='4' y='6' width='40' height='36' rx='14' fill='%23ff8db0' stroke='%232b2745' stroke-width='3'/%3E%3Ccircle cx='17' cy='23' r='2.6' fill='%232b2745'/%3E%3Ccircle cx='31' cy='23' r='2.6' fill='%232b2745'/%3E%3Cpath d='M19 30c1.4 2 3.2 3 5 3s3.6-1 5-3' fill='none' stroke='%232b2745' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-jp-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,8 +30,8 @@
   --r-sm:8px; --r-md:12px; --r-lg:18px;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15.5px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+html{scroll-behavior:smooth;scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+body{overflow-x:clip;margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15.5px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
 :lang(ko){word-break:keep-all}
 :lang(ja){line-break:strict}
 h1,h2,h3,h4,p,ul,ol{margin-top:0}
@@ -57,14 +57,14 @@ code{font-family:var(--mono);font-size:.84em;background:var(--lilac-soft);paddin
 .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
 
 /* ---------- 레이아웃: 목차 + 본문 ---------- */
-.layout{max-width:1240px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:48px}
-.toc{position:sticky;top:78px;align-self:start;padding:36px 0 24px;font-size:.86rem}
-.toc p{font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--ink-soft);margin-bottom:10px}
-.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px;counter-reset:t}
-.toc a{display:flex;gap:10px;text-decoration:none;color:var(--ink-soft);padding:5px 10px;border-radius:var(--r-sm);border-left:2px solid transparent}
-.toc a span{font-family:var(--mono);font-size:.74rem;opacity:.7;padding-top:2px}
-.toc a:hover{background:var(--lilac-soft);color:var(--ink)}
-.toc a.on{color:var(--ink);font-weight:600;border-left-color:var(--strawberry);background:var(--surface)}
+.layout{max-width:1240px;margin:0 auto;padding:0 24px}
+/* 가로 목차: 상단 바 아래에 붙어서 따라와요 */
+.toc{position:sticky;top:58px;z-index:20;margin:36px calc(50% - 50vw) 0;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.toc ol{list-style:none;margin:0 auto;padding:0 24px;max-width:1240px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.toc ol::-webkit-scrollbar{display:none}
+.toc a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink-soft);font-size:.95rem;padding:14px 12px 12px;border-bottom:3px solid transparent}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:700;border-bottom-color:var(--strawberry)}
 main{min-width:0;padding-bottom:40px}
 
 /* ---------- 헤더 ---------- */
@@ -234,8 +234,6 @@ footer{margin-top:90px;border-top:1px solid var(--line);background:var(--surface
 
 /* ---------- 반응형 ---------- */
 @media (max-width:1080px){
-  .layout{grid-template-columns:1fr;gap:0}
-  .toc{display:none}
   .hero{grid-template-columns:1fr}
   .tree{max-width:420px}
 }
@@ -253,6 +251,8 @@ footer{margin-top:90px;border-top:1px solid var(--line);background:var(--surface
 }
 @media (max-width:560px){
   .layout,.topbar__in{padding:0 16px}
+  .toc ol{padding:0 12px}
+  .toc a{font-size:.88rem;padding:12px 9px 10px}
   .erd{grid-template-columns:1fr}
   .sm__row{grid-template-columns:1fr;gap:8px}
   .layer{grid-template-columns:1fr;gap:0}
@@ -262,6 +262,12 @@ footer{margin-top:90px;border-top:1px solid var(--line);background:var(--surface
   .logo small{display:none}
 }
 
+
+.learn .box b{display:block;margin-bottom:4px}
+.learn .box p{margin:0;font-size:.86rem;color:var(--ink-soft)}
+.todo{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:.88rem}
+.todo li::before{content:"";display:inline-block;width:12px;height:12px;border:1.5px solid var(--ink);border-radius:4px;margin-right:8px;vertical-align:-1px;background:#fff}
+.closing{margin:22px 0 0;padding:14px 18px;border-radius:var(--r-lg);background:var(--butter-soft);border:1px solid var(--butter);font-size:.92rem}
 /* 설계서 카드 */
 .docs-note{font-size:.86rem;color:var(--ink-soft);margin:-4px 0 14px}
 .docs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -304,22 +310,6 @@ footer{margin-top:90px;border-top:1px solid var(--line);background:var(--surface
 </header>
 
 <div class="layout" id="top">
-  <aside class="toc">
-    <p data-i18n="toc">CONTENTS</p>
-    <ol>
-      <li><a href="#overview"><span>00</span><b data-i18n="t0" style="font-weight:inherit">개요</b></a></li>
-      <li><a href="#docs"><span>DOC</span><b data-i18n="docsT" style="font-weight:inherit">설계서</b></a></li>
-      <li><a href="#arch"><span>01</span><b data-i18n="t1" style="font-weight:inherit">아키텍처</b></a></li>
-      <li><a href="#pay"><span>02</span><b data-i18n="t2" style="font-weight:inherit">결제 연동 시퀀스</b></a></li>
-      <li><a href="#data"><span>03</span><b data-i18n="t3" style="font-weight:inherit">데이터 모델</b></a></li>
-      <li><a href="#state"><span>04</span><b data-i18n="t4" style="font-weight:inherit">상태 전이</b></a></li>
-      <li><a href="#cc"><span>05</span><b data-i18n="t5" style="font-weight:inherit">정합성과 동시성</b></a></li>
-      <li><a href="#sec"><span>06</span><b data-i18n="t6" style="font-weight:inherit">보안</b></a></li>
-      <li><a href="#i18n"><span>07</span><b data-i18n="t7" style="font-weight:inherit">다국어</b></a></li>
-      <li><a href="#issues"><span>08</span><b data-i18n="t8" style="font-weight:inherit">트러블슈팅</b></a></li>
-      <li><a href="#limits"><span>09</span><b data-i18n="t9" style="font-weight:inherit">한계와 개선</b></a></li>
-    </ol>
-  </aside>
 
 <main>
 
@@ -330,17 +320,17 @@ footer{margin-top:90px;border-top:1px solid var(--line);background:var(--surface
       <div class="eyebrow">
         <span class="tag">Java 21</span><span class="tag">Spring Boot 4</span><span class="tag">MyBatis</span><span class="tag">MySQL</span><span class="tag">Toss Payments</span><span class="tag">Stripe</span>
       </div>
-      <h1 data-i18n="h1"><span class="k">Kobo</span> — 두 PG를 하나의 주문 도메인에 연결한 디지털 작품 마켓</h1>
-      <p class="hero__lede" data-i18n="lede">크리에이터가 캐릭터·배경·의상 같은 디지털 작품을 판매하는 마켓입니다. 한국은 <b>Toss Payments(KRW)</b>, 일본은 <b>Stripe(JPY)</b>로 결제하며, 결제 승인부터 구매확정·정산·지급·환불까지 <b>돈이 움직이는 모든 단계를 서버에서 검증하고 상태로 관리</b>하는 것에 집중했습니다.</p>
+      <h1 data-i18n="h1"><span class="k">Kobo</span> — 한국은 토스페이먼츠, 일본은 Stripe로 결제하는 디지털 작품 마켓</h1>
+      <p class="hero__lede" data-i18n="lede">캐릭터·배경·의상 같은 디지털 작품을 사고팔 수 있는 마켓입니다. 한국 사용자는 <b>토스페이먼츠로 원화</b>, 일본 사용자는 <b>Stripe로 엔화</b> 결제를 합니다. 결제부터 환불, 판매자에게 돈이 전달되기까지 <b>금액이 한 번도 틀리지 않게 만드는 것</b>에 가장 신경 썼습니다.</p>
       <dl class="meta">
-        <div><dt data-i18n="mType">형태</dt><dd data-i18n="mTypeV">개인 프로젝트 (설계 · 백엔드 · 화면)</dd></div>
+        <div><dt data-i18n="mType">형태</dt><dd data-i18n="mTypeV">개인 프로젝트 (기획 · 백엔드 · 화면 모두 혼자)</dd></div>
         <!-- TODO: 개발 기간 -->
         <div><dt data-i18n="mPeriod">기간</dt><dd>2026.00 – 2026.00</dd></div>
         <!-- TODO: 이메일 -->
         <div><dt>Email</dt><dd><a href="mailto:you@example.com">you@example.com</a></dd></div>
       </dl>
     </div>
-    <div class="tree" aria-label="패키지 구조" data-i18n-aria="treeLabel"><div class="tree__bar"><svg aria-hidden="true"><use href="#kobo"/></svg>com.kobo.kobo</div><span class="d">config/</span>      <span class="n">Security · Interceptor</span>
+    <div class="tree" aria-label="폴더 구조" data-i18n-aria="treeLabel"><div class="tree__bar"><svg aria-hidden="true"><use href="#kobo"/></svg>com.kobo.kobo</div><span class="d">config/</span>      <span class="n">Security · Interceptor</span>
 <span class="d">controller/</span>  <span class="n">20</span>
 <span class="d">service/</span>     <span class="n">26</span>
 <span class="d">mapper/</span>      <span class="n">19 + XML</span>
@@ -354,22 +344,40 @@ footer{margin-top:90px;border-top:1px solid var(--line);background:var(--surface
   </div>
 
   <div class="stats">
-    <div class="stat"><b>2</b><span data-i18n="s1">PG 연동</span></div>
-    <div class="stat"><b>19</b><span data-i18n="s2">테이블</span></div>
-    <div class="stat"><b>93</b><span data-i18n="s3">엔드포인트</span></div>
-    <div class="stat"><b>26</b><span data-i18n="s4">서비스</span></div>
-    <div class="stat"><b>54</b><span data-i18n="s5">화면 템플릿</span></div>
-    <div class="stat"><b>4</b><span data-i18n="s6">권한 (비회원 포함)</span></div>
+    <div class="stat"><b>2</b><span data-i18n="s1">결제 서비스 연동</span></div>
+    <div class="stat"><b>19</b><span data-i18n="s2">DB 테이블</span></div>
+    <div class="stat"><b>93</b><span data-i18n="s3">기능 URL</span></div>
+    <div class="stat"><b>26</b><span data-i18n="s4">서비스 클래스</span></div>
+    <div class="stat"><b>54</b><span data-i18n="s5">화면</span></div>
+    <div class="stat"><b>4</b><span data-i18n="s6">사용자 종류</span></div>
   </div>
 
+</div>
+
+<nav class="toc" aria-label="목차" data-i18n-aria="tocLabel">
+    <ol>
+      <li><a href="#docs" data-i18n="docsT">설계서</a></li>
+      <li><a href="#arch" data-i18n="n1">전체 구조</a></li>
+      <li><a href="#pay" data-i18n="n2">결제 흐름</a></li>
+      <li><a href="#data" data-i18n="n3">데이터 저장</a></li>
+      <li><a href="#state" data-i18n="n4">상태 변화</a></li>
+      <li><a href="#cc" data-i18n="n5">금액 지키기</a></li>
+      <li><a href="#sec" data-i18n="n6">보안</a></li>
+      <li><a href="#i18n" data-i18n="n7">한·일 지원</a></li>
+      <li><a href="#issues" data-i18n="n8">문제 해결</a></li>
+      <li><a href="#limits" data-i18n="n9">돌아보며</a></li>
+    </ol>
+</nav>
+
+<div>
 
   <h3 class="sub" id="docs" data-i18n="docsT">설계서</h3>
   <p class="docs-note" data-i18n="docsN">카드를 누르면 설계서가 열립니다. 설계서 위쪽의 ‘포트폴리오로’ 버튼을 누르면 이 위치로 돌아옵니다.</p>
   <div class="docs">
-    <a class="dcard" href="docs/requirements.html" style="--c:var(--strawberry)"><span class="dcard__no">DOC 01</span><b data-i18n="dc1">요구사항 정의서</b><span class="d" data-i18n="dc1d">무엇을 만드는가: 사용자 유형별 기능, 비기능 요구사항, 결제·정산 규칙</span><i>→</i></a>
-    <a class="dcard" href="docs/system.html" style="--c:var(--mint)"><span class="dcard__no">DOC 02</span><b data-i18n="dc2">시스템 설계서</b><span class="d" data-i18n="dc2d">어떻게 동작하는가: 계층 구조, URL별 권한, 처리 흐름, URL 설계, 보안 대책</span><i>→</i></a>
-    <a class="dcard" href="docs/database.html" style="--c:var(--butter)"><span class="dcard__no">DOC 03</span><b data-i18n="dc3">데이터베이스 설계서</b><span class="d" data-i18n="dc3d">무엇을 저장하는가: 19개 테이블의 컬럼, 제약, 삭제 규칙, 코드 값</span><i>→</i></a>
-    <a class="dcard" href="docs/erd.html" style="--c:var(--lilac)"><span class="dcard__no">DOC 04</span><b>ERD</b><span class="d" data-i18n="dc4d">테이블이 어떻게 이어지는가: 결제·정산 핵심 8개 테이블을 한 장의 그림으로</span><i>→</i></a>
+    <a class="dcard" href="docs/requirements.html" style="--c:var(--strawberry)"><span class="dcard__no">DOC 01</span><b data-i18n="dc1">요구사항 정의서</b><span class="d" data-i18n="dc1d">무엇을 만들었나: 사용자별 기능 목록과 결제·정산 규칙</span><i>→</i></a>
+    <a class="dcard" href="docs/system.html" style="--c:var(--mint)"><span class="dcard__no">DOC 02</span><b data-i18n="dc2">시스템 설계서</b><span class="d" data-i18n="dc2d">어떻게 움직이나: 전체 구조, 페이지별 권한, 처리 순서</span><i>→</i></a>
+    <a class="dcard" href="docs/database.html" style="--c:var(--butter)"><span class="dcard__no">DOC 03</span><b data-i18n="dc3">데이터베이스 설계서</b><span class="d" data-i18n="dc3d">무엇을 저장하나: 19개 테이블과 각 항목의 뜻</span><i>→</i></a>
+    <a class="dcard" href="docs/erd.html" style="--c:var(--lilac)"><span class="dcard__no">DOC 04</span><b>ERD</b><span class="d" data-i18n="dc4d">테이블끼리 어떻게 연결되나: 그림 한 장으로</span><i>→</i></a>
   </div>
 
   <h3 class="sub" data-i18n="demoT">시연 영상</h3>
@@ -378,186 +386,188 @@ footer{margin-top:90px;border-top:1px solid var(--line);background:var(--surface
   <div class="video"><div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#kobo"/></svg><b data-i18n="demoSoon">영상 준비 중</b><span data-i18n="demoSoon2">원화 결제 → 엔화 결제 → 포인트 충전 → 관리자 환불 순서로 담을 예정입니다</span></div></div>
 </div>
 
-<!-- =============================== 01 아키텍처 =============================== -->
+<!-- =============================== 01 전체 구조 =============================== -->
 <section id="arch">
-  <div class="sec-head"><span class="num num--m">01</span><h2 data-i18n="t1">아키텍처</h2></div>
-  <p class="sec-lede" data-i18n="archL">전형적인 MVC 계층 구조에, 외부 결제 연동만 <code>payment</code> 패키지로 분리했습니다. 서비스 계층은 “어느 PG인가”가 아니라 “어떤 주문인가”를 다룹니다.</p>
+  <div class="sec-head"><span class="num num--m">01</span><h2 data-i18n="t1">전체 구조</h2></div>
+  <p class="sec-lede" data-i18n="archL">Spring Boot의 기본적인 구조(화면 → 컨트롤러 → 서비스 → DB)를 따랐고, 결제 회사와 통신하는 코드만 <code>payment</code> 폴더에 따로 모았습니다. 덕분에 주문·환불 코드는 “어느 결제 회사인지” 신경 쓰지 않아도 됩니다.</p>
   <div class="arch">
     <div class="layers">
-      <div class="layer"><b>View</b><span data-i18n="l1">Thymeleaf 54화면 · Vanilla JS · Toss SDK v2</span></div>
-      <div class="layer"><b>Security</b><span data-i18n="l2">역할별 URL 인가 · BCrypt · 계정 상태 인터셉터</span></div>
-      <div class="layer"><b>Controller</b><span data-i18n="l3">요청 검증 · 리다이렉트/콜백 처리 (20)</span></div>
-      <div class="layer"><b>Service</b><span data-i18n="l4">트랜잭션 경계 · 도메인 규칙 (26)</span></div>
-      <div class="layer layer--pay"><b>payment</b><span data-i18n="l5">PaymentGateway ← Toss / Stripe 구현체 → 외부 API</span></div>
-      <div class="layer"><b>Mapper</b><span data-i18n="l6">MyBatis XML · 조건부 UPDATE · FOR UPDATE (19)</span></div>
-      <div class="layer"><b>MySQL</b><span data-i18n="l7">19 테이블 · UNIQUE 제약으로 최종 방어</span></div>
+      <div class="layer"><b>View</b><span data-i18n="l1">화면 (Thymeleaf 54개 + 토스 결제창)</span></div>
+      <div class="layer"><b>Security</b><span data-i18n="l2">로그인 · 페이지별 권한 확인</span></div>
+      <div class="layer"><b>Controller</b><span data-i18n="l3">요청을 받아 알맞은 처리로 연결 (20개)</span></div>
+      <div class="layer"><b>Service</b><span data-i18n="l4">실제 처리 규칙 (26개)</span></div>
+      <div class="layer layer--pay"><b>payment</b><span data-i18n="l5">결제 회사와 통신 (토스 · Stripe)</span></div>
+      <div class="layer"><b>Mapper</b><span data-i18n="l6">SQL 실행 (MyBatis, 19개)</span></div>
+      <div class="layer"><b>MySQL</b><span data-i18n="l7">데이터 저장 (19개 테이블)</span></div>
     </div>
     <div class="dec">
-      <div><b data-i18n="d1t">왜 JPA가 아니라 MyBatis인가</b><span data-i18n="d1d">잔액 차감, 상태 전이처럼 “조건을 만족할 때만 바꾸는” SQL이 핵심이라, 쿼리를 그대로 보이게 두는 쪽을 골랐습니다.</span></div>
-      <div><b data-i18n="d2t">PG를 인터페이스 뒤로</b><span data-i18n="d2d">승인 방식은 PG마다 달라 구현체에 두고, 공통인 “취소”만 인터페이스로 올렸습니다. 환불 로직은 PG 종류를 모릅니다.</span></div>
-      <div><b data-i18n="d3t">정책은 상태 없는 클래스로</b><span data-i18n="d3d">충전 적립률과 금액 범위는 <code>ChargePolicy</code> 한 곳에. 화면 표·버튼·실제 지급이 같은 값을 씁니다.</span></div>
-      <div><b data-i18n="d4t">비밀값은 코드 밖으로</b><span data-i18n="d4d">DB 비밀번호와 PG 키는 환경 변수 또는 Git에서 제외된 local 프로필에서만 읽습니다.</span></div>
+      <div><b data-i18n="d1t">SQL을 직접 쓰는 MyBatis를 고른 이유</b><span data-i18n="d1d">잔액을 빼거나 주문 상태를 바꾸는 부분이 많아서, 실제로 어떤 SQL이 실행되는지 눈으로 확인할 수 있는 쪽이 이해하기 쉬웠습니다.</span></div>
+      <div><b data-i18n="d2t">결제 회사별 코드는 한곳에</b><span data-i18n="d2d">토스와 Stripe는 사용법이 달라서 클래스를 따로 만들고, 둘 다 하는 “결제 취소”만 같은 이름으로 맞췄습니다. 환불 코드는 어느 회사인지 몰라도 됩니다.</span></div>
+      <div><b data-i18n="d3t">포인트 적립 규칙은 한 파일에서만</b><span data-i18n="d3d">적립률을 <code>ChargePolicy</code> 한 곳에서 관리해서, 숫자 하나만 바꾸면 화면의 표와 실제로 지급되는 포인트가 같이 바뀝니다.</span></div>
+      <div><b data-i18n="d4t">비밀번호·결제 키는 GitHub에 올리지 않기</b><span data-i18n="d4d">DB 비밀번호와 결제 키는 환경 변수나 Git에 올라가지 않는 설정 파일에서만 읽습니다.</span></div>
     </div>
   </div>
 </section>
 
-<!-- =============================== 02 결제 시퀀스 =============================== -->
+<!-- =============================== 02 결제 흐름 =============================== -->
 <section id="pay">
-  <div class="sec-head"><span class="num num--s">02</span><h2 data-i18n="t2">결제 연동 시퀀스</h2></div>
-  <p class="sec-lede" data-i18n="payL">두 PG는 흐름이 다릅니다. Toss는 브라우저가 결제창을 열고 서버가 <b>승인(confirm)</b>하는 방식, Stripe는 서버가 <b>세션을 만들고</b> 돌아온 뒤 세션을 조회해 검증하는 방식입니다. ★ 표시가 금액·주문번호를 검증하는 지점입니다.</p>
+  <div class="sec-head"><span class="num num--s">02</span><h2 data-i18n="t2">결제는 이렇게 흘러가요</h2></div>
+  <p class="sec-lede" data-i18n="payL">토스와 Stripe는 결제 방식이 조금 다릅니다. 토스는 결제창에서 돌아온 뒤 우리 서버가 <b>“이 결제를 승인해 주세요”</b>라고 한 번 더 요청하고, Stripe는 서버가 <b>결제 페이지를 먼저 만들고</b>, 돌아온 뒤 결제 내역을 조회해서 확인합니다. ★은 금액이 맞는지 확인하는 곳입니다.</p>
 
   <div class="grid2">
     <div class="seq">
-      <div class="seq__title">Toss Payments <span class="pg" style="background:var(--mint-soft)">KRW</span></div>
+      <div class="seq__title" data-i18n="tossT">토스페이먼츠 <span class="pg" style="background:var(--mint-soft)">원화</span></div>
       <div class="seq__grid">
-        <div class="actor">Browser</div><div class="actor">Kobo</div><div class="actor">Toss</div>
-        <div class="msg r c12"><span data-i18n="ta1">GET /orders/checkout</span><i></i></div>
-        <div class="msg ret l c12"><span data-i18n="ta2">merchantUid 발급 · clientKey</span><i></i></div>
-        <div class="msg r c13"><span data-i18n="ta3">requestPayment() (SDK v2)</span><i></i></div>
-        <div class="msg ret l c13"><span data-i18n="ta4">successUrl?paymentKey&amp;amount</span><i></i></div>
-        <div class="msg r c12"><span data-i18n="ta5">GET /orders/success</span><i></i></div>
-        <div class="self" data-i18n="ta6">★ DB 가격으로 합계 재계산<br>포인트 잔액·한도 확인 → 금액 비교</div>
-        <div class="msg r c23 key"><span data-i18n="ta7">POST /v1/payments/confirm</span><i></i></div>
-        <div class="msg ret l c23"><span>200 OK</span><i></i></div>
-        <div class="self" data-i18n="ta8">주문 · 주문상품 저장<br>포인트 차감 · 장바구니 정리</div>
+        <div class="actor" data-i18n="acB">브라우저</div><div class="actor" data-i18n="acK">Kobo 서버</div><div class="actor" data-i18n="acT">토스</div>
+        <div class="msg r c12"><span data-i18n="ta1">주문서 열기</span><i></i></div>
+        <div class="msg ret l c12"><span data-i18n="ta2">주문번호 발급</span><i></i></div>
+        <div class="msg r c13"><span data-i18n="ta3">결제창 열기</span><i></i></div>
+        <div class="msg ret l c13"><span data-i18n="ta4">결제 완료 → 돌아오기</span><i></i></div>
+        <div class="msg r c12"><span data-i18n="ta5">결제 결과 전달</span><i></i></div>
+        <div class="self" data-i18n="ta6">★ DB 가격으로 금액 다시 계산<br>→ 결제 금액과 같은지 비교</div>
+        <div class="msg r c23 key"><span data-i18n="ta7">결제 승인 요청</span><i></i></div>
+        <div class="msg ret l c23"><span data-i18n="ta7r">승인 완료</span><i></i></div>
+        <div class="self" data-i18n="ta8">주문 저장 · 포인트 차감<br>· 장바구니 비우기</div>
       </div>
     </div>
 
     <div class="seq">
-      <div class="seq__title">Stripe <span class="pg" style="background:var(--lilac-soft)">JPY</span></div>
+      <div class="seq__title">Stripe <span class="pg" style="background:var(--lilac-soft)" data-i18n="jpy">엔화</span></div>
       <div class="seq__grid">
-        <div class="actor">Browser</div><div class="actor">Kobo</div><div class="actor">Stripe</div>
-        <div class="msg r c12"><span>POST /orders/stripe/checkout</span><i></i></div>
-        <div class="self" data-i18n="sa1">합계 재계산 → 원화를 엔화로<br>max(50, round(KRW/10))</div>
-        <div class="msg r c23"><span data-i18n="sa2">Session.create (jpy)</span><i></i></div>
-        <div class="msg ret l c23"><span>session.url</span><i></i></div>
-        <div class="msg ret l c12"><span>302 → Stripe Checkout</span><i></i></div>
-        <div class="msg ret l c13"><span>success?session_id</span><i></i></div>
-        <div class="msg r c12"><span>GET /orders/stripe/success</span><i></i></div>
-        <div class="msg r c23 key"><span data-i18n="sa3">Session.retrieve</span><i></i></div>
-        <div class="self" data-i18n="sa4">★ status = paid<br>★ client_reference_id = 주문번호<br>★ amount_total = 기대 엔화</div>
-        <div class="self" data-i18n="sa5">PaymentIntent ID(pi_…)를<br>거래 키로 주문 저장</div>
+        <div class="actor" data-i18n="acB">브라우저</div><div class="actor" data-i18n="acK">Kobo 서버</div><div class="actor">Stripe</div>
+        <div class="msg r c12"><span data-i18n="sb1">엔화 결제 시작</span><i></i></div>
+        <div class="self" data-i18n="sa1">금액 다시 계산 → 엔화로 바꾸기<br>(10원 = 1엔, 최소 50엔)</div>
+        <div class="msg r c23"><span data-i18n="sa2">결제 페이지 만들기</span><i></i></div>
+        <div class="msg ret l c23"><span data-i18n="sb2">페이지 주소</span><i></i></div>
+        <div class="msg ret l c12"><span data-i18n="sb3">결제 페이지로 이동</span><i></i></div>
+        <div class="msg ret l c13"><span data-i18n="ta4">결제 완료 → 돌아오기</span><i></i></div>
+        <div class="msg r c12"><span data-i18n="ta5">결제 결과 전달</span><i></i></div>
+        <div class="msg r c23 key"><span data-i18n="sa3">결제 내역 조회</span><i></i></div>
+        <div class="self" data-i18n="sa4">★ 결제가 됐는지<br>★ 주문번호가 같은지<br>★ 엔화 금액이 맞는지</div>
+        <div class="self" data-i18n="sa5">환불에 쓸 결제 번호(pi_…)와<br>함께 주문 저장</div>
       </div>
     </div>
   </div>
 
-  <h3 class="sub" data-i18n="gwT">PG 추상화와 엔화 환산</h3>
+  <h3 class="sub" data-i18n="gwT">결제 회사가 달라도 같은 방법으로 취소하기</h3>
   <div class="grid2">
     <figure>
       <div class="file"><span>payment/PaymentGateway.java · excerpt</span><span>+ RefundService</span></div>
 <pre><span class="k">public interface</span> PaymentGateway {
-    String getProviderCode();   <span class="c">// "TOSS" | "STRIPE"</span>
+    String getProviderCode();   <span class="c">// "TOSS" 또는 "STRIPE"</span>
     <span class="k">void</span> cancelPayment(String txKey, String reason);
 }
 
-<span class="c">// 거래 키 접두사로 PG 판별 (구매자 취소·관리자 환불 공통)</span>
+<span class="c">// 결제 번호가 pi_ 로 시작하면 Stripe, 아니면 토스</span>
 <span class="k">if</span> (txKey != <span class="k">null</span> &amp;&amp; txKey.startsWith(<span class="s">"pi_"</span>)) {
     stripePaymentGateway.cancelPayment(txKey, reason);
 } <span class="k">else</span> {
     tossPaymentGateway.cancelPayment(txKey, reason);
 }</pre>
+      <figcaption data-i18n="cap1">취소 방법을 같은 이름으로 맞춰 두어서, 환불 코드는 결제 번호만 보고 알맞은 회사에 취소를 요청합니다.</figcaption>
     </figure>
     <figure>
       <div class="file"><span>payment/StripePaymentGateway.java · excerpt</span></div>
-<pre><span class="k">private static final int</span> KRW_PER_JPY = 10;
+<pre><span class="k">private static final int</span> KRW_PER_JPY = 10;   <span class="c">// 10원 = 1엔</span>
 
 <span class="k">public long</span> convertKrwToJpy(<span class="k">int</span> krw) {
-    <span class="c">// JPY는 zero-decimal 통화, Stripe 최소 결제 50엔</span>
+    <span class="c">// 엔화는 소수점이 없고, Stripe는 50엔 미만 결제가 안 돼요</span>
     <span class="k">long</span> jpy = Math.round((<span class="k">double</span>) krw / KRW_PER_JPY);
     <span class="k">return</span> Math.max(50L, jpy);
 }
 
-<span class="c">// 세션 검증: 결제 상태 · 주문번호 · 엔화 금액</span>
+<span class="c">// 돌아온 뒤: 결제됐는지 · 주문번호 · 엔화 금액 확인</span>
 Session s = Session.retrieve(sessionId);
 check(<span class="s">"paid"</span>.equalsIgnoreCase(s.getPaymentStatus()));
 check(uid.equals(s.getClientReferenceId()));
 check(s.getAmountTotal() == convertKrwToJpy(krw));
-<span class="k">return</span> s.getPaymentIntent();   <span class="c">// 환불용 pi_…</span></pre>
+<span class="k">return</span> s.getPaymentIntent();   <span class="c">// 환불할 때 쓸 번호</span></pre>
+      <figcaption data-i18n="cap2">원화를 엔화로 바꿀 때 Stripe의 규칙(소수점 없음, 최소 50엔)을 지키도록 했습니다.</figcaption>
     </figure>
   </div>
-  <p class="muted" style="font-size:.86rem;margin-top:14px" data-i18n="pointOnly">결제 금액이 0원(포인트 전액)이면 PG를 호출하지 않고 <code>POINT_ONLY_{merchantUid}</code>를 거래 키로 저장합니다. 포인트 충전도 같은 게이트웨이를 재사용합니다.</p>
+  <p class="muted" style="font-size:.86rem;margin-top:14px" data-i18n="pointOnly">포인트로 전액 결제하면(결제 금액 0원) 결제 회사를 거치지 않고 바로 주문을 저장합니다. 포인트 충전도 위의 결제 코드를 그대로 다시 사용합니다.</p>
 </section>
 
-<!-- =============================== 03 데이터 모델 =============================== -->
+<!-- =============================== 03 데이터 저장 =============================== -->
 <section id="data">
-  <div class="sec-head"><span class="num num--b">03</span><h2 data-i18n="t3">데이터 모델</h2></div>
-  <p class="sec-lede" data-i18n="dataL">전체 19개 테이블 중 돈과 관련된 핵심 6개입니다. 잔액은 <code>member</code>에 두고, 모든 증감에는 근거가 되는 행(주문·정산·충전·지급 요청)이 남도록 했습니다.</p>
+  <div class="sec-head"><span class="num num--b">03</span><h2 data-i18n="t3">돈과 관련된 데이터는 이렇게 저장해요</h2></div>
+  <p class="sec-lede" data-i18n="dataL">19개 테이블 중 돈과 관련된 6개입니다. 회원의 포인트와 정산 잔액은 <code>member</code> 테이블에 두고, 잔액이 바뀔 때마다 <b>왜 바뀌었는지(주문·정산·충전·지급 요청)</b> 기록이 꼭 남도록 했습니다.</p>
   <div class="erd">
     <div class="ent ent--member"><h4>member <small data-i18n="eMember">회원</small></h4><ul>
       <li><span class="t pk">PK</span>member_id<em></em></li>
-      <li>&nbsp;<span>role</span><em></em></li>
-      <li class="hl">&nbsp;<span>point_balance</span><em></em></li>
-      <li class="hl">&nbsp;<span>creator_balance</span><em></em></li>
-      <li>&nbsp;<span>status</span><em></em></li></ul></div>
+      <li>&nbsp;<span>role</span><em data-i18n="eRole">일반·판매자·관리자</em></li>
+      <li class="hl">&nbsp;<span>point_balance</span><em data-i18n="ePoint">보유 포인트</em></li>
+      <li class="hl">&nbsp;<span>creator_balance</span><em data-i18n="eBal">정산 잔액</em></li>
+      <li>&nbsp;<span>status</span><em data-i18n="eStatus">정상·정지·탈퇴</em></li></ul></div>
     <div class="ent ent--orders"><h4>orders <small data-i18n="eOrders">주문</small></h4><ul>
       <li><span class="t pk">PK</span>order_id<em></em></li>
-      <li><span class="t fk">FK</span>buyer_id<em>→ member</em></li>
-      <li class="hl"><span class="t uq">UQ</span>merchant_uid<em data-i18n="eUid">서버 발급</em></li>
-      <li class="hl">&nbsp;<span>imp_uid</span><em data-i18n="eTx">paymentKey | pi_</em></li>
-      <li>&nbsp;<span>total / used_point / pay</span><em></em></li>
-      <li>&nbsp;<span>order_status</span><em>PAID…</em></li></ul></div>
+      <li><span class="t fk">FK</span>buyer_id<em data-i18n="eBuyer">구매자</em></li>
+      <li class="hl"><span class="t uq">UQ</span>merchant_uid<em data-i18n="eUid">주문번호</em></li>
+      <li class="hl">&nbsp;<span>imp_uid</span><em data-i18n="eTx">결제 번호</em></li>
+      <li>&nbsp;<span>total / used_point / pay</span><em data-i18n="eAmt">합계·포인트·결제액</em></li>
+      <li>&nbsp;<span>order_status</span><em data-i18n="eOst">결제 완료·취소</em></li></ul></div>
     <div class="ent ent--item"><h4>order_item <small data-i18n="eItem">주문 상품</small></h4><ul>
       <li><span class="t pk">PK</span>order_item_id<em></em></li>
-      <li><span class="t fk">FK</span>order_id<em>→ orders</em></li>
-      <li><span class="t fk">FK</span>product_id<em>→ product</em></li>
-      <li><span class="t fk">FK</span>seller_id<em>→ member</em></li>
-      <li>&nbsp;<span>order_price</span><em></em></li>
-      <li class="hl">&nbsp;<span>item_status</span><em>PAID…</em></li></ul></div>
+      <li><span class="t fk">FK</span>order_id<em data-i18n="eOrd">어느 주문</em></li>
+      <li><span class="t fk">FK</span>product_id<em data-i18n="ePrd">어떤 작품</em></li>
+      <li><span class="t fk">FK</span>seller_id<em data-i18n="eSel">판매자</em></li>
+      <li>&nbsp;<span>order_price</span><em data-i18n="ePrice">살 때 가격</em></li>
+      <li class="hl">&nbsp;<span>item_status</span><em data-i18n="eIst">결제·확정·취소</em></li></ul></div>
     <div class="ent ent--settle"><h4>settlement <small data-i18n="eSettle">정산</small></h4><ul>
       <li><span class="t pk">PK</span>settlement_id<em></em></li>
-      <li><span class="t uq">UQ</span>order_item_id<em>→ order_item (1:1)</em></li>
-      <li><span class="t fk">FK</span>seller_id<em>→ member</em></li>
-      <li>&nbsp;<span>gross / fee / net</span><em></em></li>
-      <li class="hl">&nbsp;<span>reversed_at</span><em>NULL=active</em></li></ul></div>
+      <li><span class="t uq">UQ</span>order_item_id<em data-i18n="eOne">상품 1개당 1번</em></li>
+      <li><span class="t fk">FK</span>seller_id<em data-i18n="eSel">판매자</em></li>
+      <li>&nbsp;<span>gross / fee / net</span><em data-i18n="eFee">판매가·수수료·받을 돈</em></li>
+      <li class="hl">&nbsp;<span>reversed_at</span><em data-i18n="eRev">환불 시 기록</em></li></ul></div>
     <div class="ent ent--payout"><h4>payout_request <small data-i18n="ePayout">지급 요청</small></h4><ul>
       <li><span class="t pk">PK</span>payout_id<em></em></li>
-      <li><span class="t fk">FK</span>seller_id<em>→ member</em></li>
-      <li>&nbsp;<span>amount</span><em></em></li>
-      <li class="hl">&nbsp;<span>status</span><em>REQUESTED…</em></li>
-      <li><span class="t fk">FK</span>processed_by<em>→ member</em></li></ul></div>
+      <li><span class="t fk">FK</span>seller_id<em data-i18n="eSel">판매자</em></li>
+      <li>&nbsp;<span>amount</span><em data-i18n="eReq">요청 금액</em></li>
+      <li class="hl">&nbsp;<span>status</span><em data-i18n="ePst">요청·지급·반려</em></li>
+      <li>&nbsp;<span>processed_by</span><em data-i18n="eAdm">처리한 관리자</em></li></ul></div>
     <div class="ent ent--charge"><h4>point_charge <small data-i18n="eCharge">포인트 충전</small></h4><ul>
       <li><span class="t pk">PK</span>charge_id<em></em></li>
-      <li><span class="t fk">FK</span>member_id<em>→ member</em></li>
-      <li class="hl"><span class="t uq">UQ</span>merchant_uid<em data-i18n="eIdem">멱등 키</em></li>
-      <li>&nbsp;<span>pay_amount</span><em></em></li>
-      <li>&nbsp;<span>base / bonus_point</span><em></em></li></ul></div>
+      <li>&nbsp;<span>member_id</span><em data-i18n="eWho">누가 충전</em></li>
+      <li class="hl"><span class="t uq">UQ</span>merchant_uid<em data-i18n="eIdem">중복 충전 방지</em></li>
+      <li>&nbsp;<span>pay_amount</span><em data-i18n="ePay">결제 금액</em></li>
+      <li>&nbsp;<span>base / bonus_point</span><em data-i18n="eBonus">기본·적립 포인트</em></li></ul></div>
   </div>
-  <div class="rel"><span>member 1 ─ N orders</span><span>orders 1 ─ N order_item</span><span>order_item 1 ─ 0..1 settlement</span><span>member 1 ─ N payout_request</span><span>member 1 ─ N point_charge</span></div>
-  <p class="muted" style="font-size:.84rem;margin-top:14px" data-i18n="dataMore">그 밖에 product · product_image · cart_item · review · product_report · inquiry · notice · notice_read · notification · creator_application · creator_follow · password_reset_token · admin_audit_log</p>
+  <div class="rel" data-i18n="relLine"><span>PK = 고유 번호</span><span>FK = 다른 테이블과 연결</span><span>UQ = 같은 값 중복 불가</span><span>분홍 줄 = 잔액·상태</span></div>
+  <p class="muted" style="font-size:.84rem;margin-top:14px" data-i18n="dataMore">나머지 13개는 작품, 장바구니, 리뷰, 신고, 문의, 공지, 알림, 팔로우 같은 테이블입니다. 전체는 데이터베이스 설계서와 ERD에 있습니다.</p>
 </section>
 
-<!-- =============================== 04 상태 전이 =============================== -->
+<!-- =============================== 04 상태 변화 =============================== -->
 <section id="state">
-  <div class="sec-head"><span class="num num--l">04</span><h2 data-i18n="t4">상태 전이</h2></div>
-  <p class="sec-lede" data-i18n="stateL">모든 상태 변경은 <code>WHERE status = '이전 상태'</code>를 붙인 조건부 UPDATE이고, 영향받은 행 수가 0이면 예외로 처리합니다. 같은 전이가 두 번 일어날 수 없습니다.</p>
+  <div class="sec-head"><span class="num num--l">04</span><h2 data-i18n="t4">주문 상태는 이렇게 바뀌어요</h2></div>
+  <p class="sec-lede" data-i18n="stateL">상태는 정해진 순서로만 바뀌게 했습니다. 예를 들어 ‘결제 완료’인 주문만 ‘취소’로 바꿀 수 있어서, 같은 주문이 두 번 취소되거나 이미 취소된 주문이 다시 확정되는 일이 없습니다.</p>
   <div class="sm">
-    <div class="sm__row"><b>order_item</b>
-      <div class="chain"><span class="st">PAID</span><span class="tr" data-i18n="tr1">첫 다운로드</span><span class="st st--end">CONFIRMED</span><span class="or">|</span><span class="st">PAID</span><span class="tr" data-i18n="tr2">구매자 취소</span><span class="st st--bad">CANCELED</span><span class="or">|</span><span class="st">CONFIRMED</span><span class="tr" data-i18n="tr3">관리자 환불</span><span class="st st--bad">CANCELED</span></div></div>
-    <div class="sm__row"><b>settlement</b>
-      <div class="chain"><span class="st">—</span><span class="tr" data-i18n="tr4">구매확정 시 생성</span><span class="st st--end">SETTLED</span><span class="tr" data-i18n="tr5">관리자 환불</span><span class="st st--bad">reversed_at ≠ NULL</span></div></div>
-    <div class="sm__row"><b>payout_request</b>
-      <div class="chain"><span class="st">REQUESTED</span><span class="tr" data-i18n="tr6">입금 확인</span><span class="st st--end">PAID</span><span class="or">|</span><span class="st">REQUESTED</span><span class="tr" data-i18n="tr7">반려 + 잔액 복구</span><span class="st st--bad">REJECTED</span></div></div>
+    <div class="sm__row"><b data-i18n="smItem">주문 상품</b>
+      <div class="chain"><span class="st" data-i18n="stPaid">결제 완료</span><span class="tr" data-i18n="tr1">처음 다운로드</span><span class="st st--end" data-i18n="stConf">구매 확정</span><span class="or">|</span><span class="st" data-i18n="stPaid">결제 완료</span><span class="tr" data-i18n="tr2">구매자가 취소</span><span class="st st--bad" data-i18n="stCan">취소</span><span class="or">|</span><span class="st" data-i18n="stConf">구매 확정</span><span class="tr" data-i18n="tr3">관리자가 환불</span><span class="st st--bad" data-i18n="stCan">취소</span></div></div>
+    <div class="sm__row"><b data-i18n="smSettle">정산</b>
+      <div class="chain"><span class="st">—</span><span class="tr" data-i18n="tr4">구매 확정되면</span><span class="st st--end" data-i18n="stSet">정산됨</span><span class="tr" data-i18n="tr5">관리자가 환불</span><span class="st st--bad" data-i18n="stRev">정산 회수</span></div></div>
+    <div class="sm__row"><b data-i18n="smPay">지급 요청</b>
+      <div class="chain"><span class="st" data-i18n="stReq">요청</span><span class="tr" data-i18n="tr6">입금 완료</span><span class="st st--end" data-i18n="stDone">지급 완료</span><span class="or">|</span><span class="st" data-i18n="stReq">요청</span><span class="tr" data-i18n="tr7">반려 + 잔액 돌려주기</span><span class="st st--bad" data-i18n="stRej">반려</span></div></div>
   </div>
   <div class="grid2" style="margin-top:14px">
-    <div class="box" style="font-size:.86rem"><b data-i18n="n1t">취소와 환불을 분리</b><br><span class="muted" data-i18n="n1d">구매자 취소는 CONFIRMED 상품이 하나라도 있으면 막힙니다. 관리자 환불은 확정 이후에도 가능하며, 이미 적립된 정산을 회수(reversed_at)하고 크리에이터 잔액에서 뺍니다.</span></div>
-    <div class="box" style="font-size:.86rem"><b data-i18n="n2t">수수료와 정산</b><br><span class="muted" data-i18n="n2d">구매확정 시점에 gross − fee(10%) = net을 기록하고 <code>creator_balance</code>에 더합니다. 지급 요청은 1만 원 이상부터, 신청 즉시 잔액에서 빼 둡니다.</span></div>
+    <div class="box" style="font-size:.86rem"><b data-i18n="n1t">구매자 취소와 관리자 환불은 다르게</b><br><span class="muted" data-i18n="n1d">구매자는 다운로드하기 전까지만 취소할 수 있습니다. 관리자는 다운로드한 뒤에도 환불할 수 있고, 그때는 판매자에게 이미 쌓인 정산금도 다시 가져옵니다.</span></div>
+    <div class="box" style="font-size:.86rem"><b data-i18n="n2t">판매자에게 돈이 가는 과정</b><br><span class="muted" data-i18n="n2d">구매가 확정되면 판매 금액에서 수수료 10%를 뺀 금액이 판매자 잔액에 쌓입니다. 판매자는 1만 원 이상부터 지급을 요청할 수 있고, 요청하는 순간 그 금액을 잔액에서 먼저 빼 둡니다.</span></div>
   </div>
 </section>
 
-<!-- =============================== 05 정합성과 동시성 =============================== -->
+<!-- =============================== 05 금액 지키기 =============================== -->
 <section id="cc">
-  <div class="sec-head"><span class="num num--s">05</span><h2 data-i18n="t5">정합성과 동시성</h2></div>
-  <p class="sec-lede" data-i18n="ccL">돈이 오가는 기능은 “정상 흐름”보다 “새로고침, 동시 클릭, 외부 API 실패” 같은 예외 흐름에서 틀리기 쉽습니다. 각 위험에 어떤 장치를 걸었는지 정리했습니다.</p>
+  <div class="sec-head"><span class="num num--s">05</span><h2 data-i18n="t5">금액이 틀리지 않게 한 4가지 장치</h2></div>
+  <p class="sec-lede" data-i18n="ccL">결제 기능은 평소에는 잘 돼도, <b>새로고침하거나 버튼을 두 번 누르거나 결제 회사 응답이 실패할 때</b> 문제가 생기기 쉽습니다. 이런 상황마다 어떻게 막았는지 정리했습니다.</p>
   <div class="cc">
     <div class="cc__item">
-      <div><span class="badge badge--m" data-i18n="b1">멱등성</span><h4 data-i18n="c1t">결제 완료 콜백의 중복 호출</h4>
-        <p data-i18n="c1d">성공 URL은 GET이라 새로고침·뒤로 가기로 다시 들어올 수 있습니다. 포인트 충전은 세 겹으로 막았습니다.</p>
-        <ul class="guards"><li data-i18n="c1g1">처리 전 merchant_uid로 기존 기록 조회 → 있으면 그 결과 반환</li><li data-i18n="c1g2">point_charge.merchant_uid UNIQUE</li><li data-i18n="c1g3">동시 요청은 DuplicateKeyException을 잡아 지급 생략</li><li data-i18n="c1g4">기존 기록의 회원이 다르면 오류</li></ul></div>
+      <div><span class="badge badge--m" data-i18n="b1">두 번 처리 방지</span><h4 data-i18n="c1t">결제 완료 화면을 새로고침하면?</h4>
+        <p data-i18n="c1d">같은 결제로 포인트가 두 번 들어갈 수 있습니다. 그래서 세 겹으로 막았습니다.</p>
+        <ul class="guards"><li data-i18n="c1g1">처리하기 전에 이미 처리한 결제인지 먼저 확인</li><li data-i18n="c1g2">DB에서도 같은 주문번호는 두 번 저장되지 않게 설정</li><li data-i18n="c1g3">거의 동시에 두 번 들어와도 두 번째는 지급하지 않음</li><li data-i18n="c1g4">다른 회원의 주문번호면 오류</li></ul></div>
       <figure><div class="file"><span>service/PointChargeService.java · excerpt</span></div>
 <pre><span class="k">try</span> {
-    pointMapper.insertCharge(charge);   <span class="c">// UNIQUE(merchant_uid)</span>
+    pointMapper.insertCharge(charge);   <span class="c">// 같은 주문번호는 저장 불가</span>
 } <span class="k">catch</span> (DuplicateKeyException e) {
-    <span class="c">// 거의 동시에 들어온 두 번째 요청: 지급하지 않음</span>
+    <span class="c">// 이미 처리된 결제 → 포인트를 또 주지 않고 기존 결과를 돌려줌</span>
     <span class="k">return</span> sameMemberOrFail(
         pointMapper.findChargeByMerchantUid(uid), memberId);
 }
@@ -565,32 +575,34 @@ pointMapper.addPoint(memberId, charge.getTotalPoint());</pre></figure>
     </div>
 
     <div class="cc__item">
-      <div><span class="badge badge--s" data-i18n="b2">외부 호출 순서</span><h4 data-i18n="c2t">환불 도중 실패 시 부분 반영</h4>
-        <p data-i18n="c2d">PG 취소는 DB 트랜잭션으로 되돌릴 수 없습니다. 그래서 되돌릴 수 있는 작업을 모두 끝낸 뒤 PG를 마지막에 호출합니다. PG가 실패하면 예외로 전체가 롤백되고, DB가 실패하면 PG는 아예 호출되지 않습니다.</p>
-        <ul class="guards"><li data-i18n="c2g1">주문 행 SELECT … FOR UPDATE</li><li data-i18n="c2g2">조건부 UPDATE로 PAID → CANCELED</li><li data-i18n="c2g3">정산 회수 · 포인트 복구 · 감사 로그 · 알림</li><li data-i18n="c2g4">마지막에 PG 취소 (실결제 0원이면 생략)</li></ul></div>
+      <div><span class="badge badge--s" data-i18n="b2">처리 순서</span><h4 data-i18n="c2t">환불하다가 중간에 오류가 나면?</h4>
+        <p data-i18n="c2d">결제 회사에 보낸 취소 요청은 되돌릴 수 없습니다. 그래서 DB 작업을 먼저 다 끝내고, 결제 회사 취소는 <b>맨 마지막</b>에 요청합니다. 중간에 실패하면 DB 작업은 전부 원래대로 돌아갑니다(롤백).</p>
+        <ul class="guards"><li data-i18n="c2g1">환불 중인 주문은 다른 요청이 건드리지 못하게 잠금</li><li data-i18n="c2g2">‘결제 완료’인 주문만 ‘취소’로 변경</li><li data-i18n="c2g3">정산금 회수 · 포인트 돌려주기 · 기록 · 알림</li><li data-i18n="c2g4">마지막에 결제 회사에 취소 요청</li></ul></div>
       <figure><div class="file"><span>service/RefundService.java · excerpt</span><span>@Transactional</span></div>
-<pre>OrderCancelDTO o = orderMapper.selectOrderForAdminCancel(id); <span class="c">// FOR UPDATE</span>
-<span class="k">if</span> (orderMapper.updateOrderStatusToCanceled(id) == 0)
+<pre>OrderCancelDTO o = orderMapper.selectOrderForAdminCancel(id); <span class="c">// 주문 잠금</span>
+<span class="k">if</span> (orderMapper.updateOrderStatusToCanceled(id) == 0)   <span class="c">// 이미 취소된 주문이면</span>
     <span class="k">throw new</span> AdminOpException(<span class="s">"ad.err.notRefundable"</span>);
 <span class="k">for</span> (SettlementDTO s : activeSettlements) {
     <span class="k">if</span> (settlementMapper.markSettlementReversed(s.getId()) == 1)
-        settlementMapper.subtractCreatorBalance(...);
+        settlementMapper.subtractCreatorBalance(...);   <span class="c">// 정산금 회수</span>
 }
-orderMapper.refundMemberPoint(...);
-auditService.log(adminId, <span class="s">"ORDER_REFUND"</span>, ...);
-<span class="h">callGateway(o.getImpUid(), reason);   <span class="c">// 항상 마지막</span></span></pre></figure>
+orderMapper.refundMemberPoint(...);                       <span class="c">// 포인트 돌려주기</span>
+auditService.log(adminId, <span class="s">"ORDER_REFUND"</span>, ...);          <span class="c">// 기록</span>
+<span class="h">callGateway(o.getImpUid(), reason);   <span class="c">// 결제 회사 취소는 항상 마지막</span></span></pre></figure>
     </div>
 
     <div class="cc__item">
-      <div><span class="badge badge--b" data-i18n="b3">원자적 조건 갱신</span><h4 data-i18n="c3t">잔액 이상 지급 요청 / 동시 처리</h4>
-        <p data-i18n="c3d">“잔액 조회 후 차감”을 두 문장으로 나누면 그 사이에 다른 요청이 끼어들 수 있습니다. 확인과 차감을 한 UPDATE로 합치고, 영향 행 수로 성공 여부를 판단합니다.</p>
-        <ul class="guards"><li data-i18n="c3g1">잔액 부족이면 0행 → 예외</li><li data-i18n="c3g2">관리자 처리도 status = 'REQUESTED'일 때만</li><li data-i18n="c3g3">두 관리자가 동시에 눌러도 한 번만 반영</li></ul></div>
+      <div><span class="badge badge--b" data-i18n="b3">동시 요청</span><h4 data-i18n="c3t">잔액보다 많이 지급을 요청하면?</h4>
+        <p data-i18n="c3d">‘잔액 확인’과 ‘잔액 빼기’를 따로 하면, 그 사이에 다른 요청이 끼어들 수 있습니다. 그래서 SQL 한 문장으로 <b>“잔액이 충분할 때만 빼기”</b>를 하도록 했습니다.</p>
+        <ul class="guards"><li data-i18n="c3g1">잔액이 부족하면 아무것도 바뀌지 않고 오류</li><li data-i18n="c3g2">관리자 처리도 ‘요청’ 상태일 때만 가능</li><li data-i18n="c3g3">관리자 두 명이 동시에 눌러도 한 번만 반영</li></ul></div>
       <figure><div class="file"><span>mapper/PayoutMapper.xml · excerpt</span></div>
-<pre><span class="k">UPDATE</span> member
+<pre><span class="c">-- 잔액이 충분할 때만 빼기 (부족하면 0건 → 오류)</span>
+<span class="k">UPDATE</span> member
    <span class="k">SET</span> creator_balance = creator_balance - #{amount}
  <span class="k">WHERE</span> member_id = #{sellerId}
    <span class="h"><span class="k">AND</span> creator_balance &gt;= #{amount}</span>;
 
+<span class="c">-- '요청' 상태일 때만 처리 (두 번째 클릭은 0건)</span>
 <span class="k">UPDATE</span> payout_request
    <span class="k">SET</span> status = #{status}, processed_at = NOW(), ...
  <span class="k">WHERE</span> payout_id = #{payoutId}
@@ -598,15 +610,16 @@ auditService.log(adminId, <span class="s">"ORDER_REFUND"</span>, ...);
     </div>
 
     <div class="cc__item">
-      <div><span class="badge badge--l" data-i18n="b4">입력 불신</span><h4 data-i18n="c4t">클라이언트가 보낸 금액</h4>
-        <p data-i18n="c4d">콜백 URL의 amount, 화면의 사용 포인트는 모두 조작 가능한 값입니다. 서버는 이 값을 “비교 대상”으로만 쓰고 기준값은 항상 DB에서 다시 만듭니다.</p>
-        <ul class="guards"><li data-i18n="c4g1">상품 가격 DB 재합산 · 판매 중지 상품 포함 시 거부</li><li data-i18n="c4g2">본인 작품 · 이미 구매한 작품 거부</li><li data-i18n="c4g3">사용 포인트 ≤ 보유 포인트, ≤ 상품 합계</li><li data-i18n="c4g4">충전 금액 1,000원 단위 · 1,000~500,000원</li></ul></div>
+      <div><span class="badge badge--l" data-i18n="b4">금액 다시 확인</span><h4 data-i18n="c4t">화면에서 금액을 바꿔서 보내면?</h4>
+        <p data-i18n="c4d">브라우저에서 보낸 금액은 누구나 바꿀 수 있습니다. 그래서 서버가 <b>DB에 있는 가격으로 다시 계산</b>하고, 그 값과 다르면 결제를 진행하지 않습니다.</p>
+        <ul class="guards"><li data-i18n="c4g1">DB 가격으로 합계 다시 계산 · 판매 중이 아닌 작품은 거부</li><li data-i18n="c4g2">내 작품 · 이미 산 작품은 구매 불가</li><li data-i18n="c4g3">사용 포인트는 가진 포인트와 상품 합계 이하</li><li data-i18n="c4g4">충전은 1,000원 단위, 1,000~500,000원</li></ul></div>
       <figure><div class="file"><span>service/OrderService.java · excerpt</span></div>
-<pre><span class="k">int</span> total = items.stream().mapToInt(CheckoutItemDTO::getPrice).sum();
+<pre><span class="c">// DB 가격으로 합계를 다시 계산</span>
+<span class="k">int</span> total = items.stream().mapToInt(CheckoutItemDTO::getPrice).sum();
 validatePoint(buyerId, total, usedPoint);
 
 <span class="k">int</span> expected = total - usedPoint;
-<span class="k">if</span> (!Objects.equals(expected, amount)) {
+<span class="k">if</span> (!Objects.equals(expected, amount)) {   <span class="c">// 화면에서 온 금액과 다르면 중단</span>
     <span class="k">throw new</span> IllegalArgumentException(<span class="s">"결제 금액이 일치하지 않습니다."</span>);
 }
 <span class="k">if</span> (expected &gt; 0) {
@@ -619,82 +632,111 @@ validatePoint(buyerId, total, usedPoint);
 <!-- =============================== 06 보안 =============================== -->
 <section id="sec">
   <div class="sec-head"><span class="num num--m">06</span><h2 data-i18n="t6">보안</h2></div>
-  <p class="sec-lede" data-i18n="secL">“열어야 하는 것만 연다”를 기준으로 인가 범위를 좁혔습니다.</p>
+  <p class="sec-lede" data-i18n="secL">“필요한 사람에게, 필요한 것만 보이게”를 기준으로 만들었습니다.</p>
   <div class="tbl-wrap"><table class="tbl">
-    <thead><tr><th data-i18n="thA">영역</th><th data-i18n="thB">적용 내용</th></tr></thead>
+    <thead><tr><th data-i18n="thA">항목</th><th data-i18n="thB">어떻게 했나</th></tr></thead>
     <tbody>
-      <tr><td data-i18n="sa">URL 인가</td><td data-i18n="sad"><code>/creator/**</code>는 CREATOR, <code>/admin/**</code>는 ADMIN. 업로드 폴더는 썸네일·프로필·미리보기만 공개하고 판매 파일 경로는 공개 목록에서 제외. 크리에이터 프로필은 GET만 공개, 팔로우(POST)는 로그인 필요.</td></tr>
-      <tr><td data-i18n="sb">파일 다운로드</td><td data-i18n="sbd">정적 경로로 노출하지 않고 컨트롤러를 거쳐 전송. 요청자 = 구매자인지, 상품이 PAID·CONFIRMED인지 확인한 뒤 내려 줍니다.</td></tr>
-      <tr><td data-i18n="sc">업로드</td><td data-i18n="scd">이미지 5MB 제한. 파일 이름의 확장자를 믿지 않고 앞 12바이트(파일 시그니처)로 실제 형식을 판별하며, 저장 파일명은 UUID로 새로 생성.</td></tr>
-      <tr><td data-i18n="sd">비밀번호 재설정</td><td data-i18n="sdd">SecureRandom 32바이트 토큰을 메일로 보내고 DB에는 SHA-256 해시만 저장. 만료 시각이 지나지 않고 아직 안 쓴 토큰만 조건부 UPDATE로 소모(1회용).</td></tr>
-      <tr><td data-i18n="se">세션 중 정지</td><td data-i18n="sed">로그인 시점뿐 아니라 매 요청마다 회원 상태를 확인하는 인터셉터로, 관리자가 정지하면 다음 요청에서 바로 로그아웃.</td></tr>
-      <tr><td data-i18n="sf">관리자 작업</td><td data-i18n="sfd">환불·지급·정지 등은 <code>admin_audit_log</code>에 누가·무엇을·왜 했는지 기록. 환불 사유는 필수(최대 200자).</td></tr>
-      <tr><td data-i18n="sg">비밀값</td><td data-i18n="sgd">BCrypt 비밀번호 해시. DB·PG 키는 환경 변수 / Git 제외 프로필로 분리하고 예시 파일만 저장소에 포함.</td></tr>
+      <tr><td data-i18n="sa">페이지 접근 권한</td><td data-i18n="sad">크리에이터 페이지는 크리에이터만, 관리자 페이지는 관리자만 들어갈 수 있습니다. 판매 파일이 있는 폴더는 누구에게도 공개하지 않습니다.</td></tr>
+      <tr><td data-i18n="sb">파일 다운로드</td><td data-i18n="sbd">판매 파일은 주소로 바로 열 수 없고, 서버가 “이 사람이 산 작품인지” 확인한 뒤에만 내려 줍니다.</td></tr>
+      <tr><td data-i18n="sc">이미지 업로드</td><td data-i18n="scd">5MB까지 올릴 수 있습니다. 파일 이름(.jpg 등)만 믿지 않고 파일 내용을 직접 확인해서 진짜 이미지인지 검사하고, 저장할 때는 겹치지 않는 새 이름을 붙입니다.</td></tr>
+      <tr><td data-i18n="sd">비밀번호 재설정</td><td data-i18n="sdd">메일로 1회용 링크를 보냅니다. DB에는 링크 값을 그대로 두지 않고 변환한 값(해시)만 저장하며, 시간이 지나거나 한 번 쓰면 다시 쓸 수 없습니다.</td></tr>
+      <tr><td data-i18n="se">정지된 회원</td><td data-i18n="sed">로그인해 있는 동안에도 요청마다 회원 상태를 확인해서, 관리자가 정지하면 바로 로그아웃됩니다.</td></tr>
+      <tr><td data-i18n="sf">관리자 작업 기록</td><td data-i18n="sfd">환불·지급·정지 같은 작업은 누가, 무엇을, 왜 했는지 기록으로 남깁니다. 환불할 때는 사유를 꼭 적어야 합니다.</td></tr>
+      <tr><td data-i18n="sg">비밀번호·키 관리</td><td data-i18n="sgd">회원 비밀번호는 암호화(BCrypt)해서 저장하고, DB 비밀번호와 결제 키는 GitHub에 올라가지 않는 곳에 둡니다.</td></tr>
     </tbody>
   </table></div>
 </section>
 
-<!-- =============================== 07 다국어 =============================== -->
+<!-- =============================== 07 한·일 지원 =============================== -->
 <section id="i18n">
-  <div class="sec-head"><span class="num num--b">07</span><h2 data-i18n="t7">다국어 (한국어 · 일본어)</h2></div>
-  <p class="sec-lede" data-i18n="i18nL">결제 수단이 지역에 묶여 있어서 화면 언어도 서비스의 일부였습니다.</p>
+  <div class="sec-head"><span class="num num--b">07</span><h2 data-i18n="t7">한국어 · 일본어 지원</h2></div>
+  <p class="sec-lede" data-i18n="i18nL">한국은 원화, 일본은 엔화로 결제하기 때문에 화면도 두 언어로 만들었습니다. 오른쪽 위 버튼으로 언제든 바꿀 수 있습니다.</p>
   <div class="grid3">
-    <div class="box" style="font-size:.86rem"><b data-i18n="i1t">사전 한 파일</b><p class="muted" style="margin:4px 0 0" data-i18n="i1d">4곳에 복사돼 있던 문구 사전과 전환 함수를 <code>kobo-i18n.js</code> 하나로 합쳤습니다. 문구 약 780개, <code>{amount}</code> 자리표시자로 어순 차이를 처리합니다.</p></div>
-    <div class="box" style="font-size:.86rem"><b data-i18n="i2t">서버와 같은 언어</b><p class="muted" style="margin:4px 0 0" data-i18n="i2d">선택한 언어를 쿠키에 저장하고 서버의 <code>CookieLocaleResolver</code>가 같은 쿠키를 읽어, 서버가 만드는 메시지와 화면 문구가 어긋나지 않게 했습니다.</p></div>
-    <div class="box" style="font-size:.86rem"><b data-i18n="i3t">오류도 키로</b><p class="muted" style="margin:4px 0 0" data-i18n="i3d">서비스 예외는 문장 대신 <code>pc.err.amount</code> 같은 문구 키를 담아 던지고, 화면이 현재 언어로 바꿔 보여 줍니다.</p></div>
+    <div class="box" style="font-size:.86rem"><b data-i18n="i1t">번역 문구는 한 파일에서</b><p class="muted" style="margin:4px 0 0" data-i18n="i1d">여러 화면에 흩어져 있던 번역 문구(약 780개)를 <code>kobo-i18n.js</code> 한 파일로 모았습니다. 금액이 들어가는 문장은 언어마다 어순이 달라서 <code>{amount}</code> 같은 빈칸을 두고 채웁니다.</p></div>
+    <div class="box" style="font-size:.86rem"><b data-i18n="i2t">서버 안내 문구도 같은 언어로</b><p class="muted" style="margin:4px 0 0" data-i18n="i2d">고른 언어를 쿠키에 저장하고 서버도 같은 쿠키를 읽어서, 서버가 보내는 안내 문구도 화면과 같은 언어로 나옵니다.</p></div>
+    <div class="box" style="font-size:.86rem"><b data-i18n="i3t">오류 메시지도 번역</b><p class="muted" style="margin:4px 0 0" data-i18n="i3d">서버에서 오류가 나면 문장 대신 <code>pc.err.amount</code> 같은 ‘문구 이름’을 보내고, 화면이 지금 언어에 맞는 문장으로 바꿔 보여 줍니다.</p></div>
   </div>
 </section>
 
-<!-- =============================== 08 트러블슈팅 =============================== -->
+<!-- =============================== 08 문제 해결 =============================== -->
 <section id="issues">
-  <div class="sec-head"><span class="num num--l">08</span><h2 data-i18n="t8">트러블슈팅</h2></div>
+  <div class="sec-head"><span class="num num--l">08</span><h2 data-i18n="t8">막혔던 문제와 해결</h2></div>
   <div class="issues">
     <details class="issue" open>
-      <summary><span class="q">#1</span><span data-i18n="i1">Toss SDK v2 결제창 호출 시 INVALID_PARAMETERS</span></summary>
+      <summary><span class="q">#1</span><span data-i18n="i1">토스 결제창이 열리지 않았어요</span></summary>
       <div class="issue__body">
-        <div><b>PROBLEM</b><span data-i18n="i1p">결제 버튼을 누르면 결제창 대신 파라미터 오류가 반환되었습니다.</span></div>
-        <div><b>CAUSE</b><span data-i18n="i1c">v1 시절 옵션인 <code>windowTarget: "popup"</code>이 남아 있었습니다. v2는 "self" / "iframe"만 허용합니다.</span></div>
-        <div><b>SOLUTION</b><span data-i18n="i1s">옵션을 제거해 SDK 기본 동작을 쓰고, 성공·실패 URL 리다이렉트로 흐름을 통일했습니다.</span></div>
+        <div><b data-i18n="lbP">문제</b><span data-i18n="i1p">결제 버튼을 누르면 결제창 대신 ‘INVALID_PARAMETERS’ 오류가 났습니다.</span></div>
+        <div><b data-i18n="lbC">원인</b><span data-i18n="i1c">예전 버전(v1)에서 쓰던 <code>windowTarget: "popup"</code> 설정이 남아 있었는데, 새 버전(v2)에서는 이 값을 쓸 수 없었습니다.</span></div>
+        <div><b data-i18n="lbS">해결</b><span data-i18n="i1s">그 설정을 지워 기본 방식으로 결제창을 열고, 결제가 끝나면 성공·실패 페이지로 돌아오게 했습니다.</span></div>
       </div>
     </details>
     <details class="issue">
-      <summary><span class="q">#2</span><span data-i18n="i2">성공 콜백 재호출로 인한 포인트 이중 지급 가능성</span></summary>
+      <summary><span class="q">#2</span><span data-i18n="i2">새로고침하면 포인트가 또 들어갈 수 있었어요</span></summary>
       <div class="issue__body">
-        <div><b>PROBLEM</b><span data-i18n="i2p">결제 완료 URL을 새로고침하면 같은 결제로 포인트가 다시 지급될 수 있었습니다.</span></div>
-        <div><b>CAUSE</b><span data-i18n="i2c">“승인 → 지급”만 있고 처리 여부를 확인하는 단계와 DB 제약이 없었습니다.</span></div>
-        <div><b>SOLUTION</b><span data-i18n="i2s">선조회 + UNIQUE + DuplicateKeyException 처리로 멱등하게 만들었습니다. (05 참고)</span></div>
+        <div><b data-i18n="lbP">문제</b><span data-i18n="i2p">결제 완료 페이지를 새로고침하면 같은 결제로 포인트가 한 번 더 지급될 수 있었습니다.</span></div>
+        <div><b data-i18n="lbC">원인</b><span data-i18n="i2c">‘승인 → 지급’만 있고, 이미 처리한 결제인지 확인하는 단계가 없었습니다.</span></div>
+        <div><b data-i18n="lbS">해결</b><span data-i18n="i2s">처리 전에 먼저 확인하고, DB에서도 같은 주문번호가 두 번 저장되지 않게 막았습니다. (05 참고)</span></div>
       </div>
     </details>
     <details class="issue">
-      <summary><span class="q">#3</span><span data-i18n="i3">관리자 환불 시 PG와 DB 불일치</span></summary>
+      <summary><span class="q">#3</span><span data-i18n="i3">환불 중 오류가 나면 데이터가 어긋날 수 있었어요</span></summary>
       <div class="issue__body">
-        <div><b>PROBLEM</b><span data-i18n="i3p">PG 환불 후 DB 작업이 실패하면 “돈은 돌려줬는데 주문은 결제 상태”로 남을 수 있었습니다.</span></div>
-        <div><b>CAUSE</b><span data-i18n="i3c">외부 API 호출을 트랜잭션 중간에 두면 롤백 대상이 아닙니다.</span></div>
-        <div><b>SOLUTION</b><span data-i18n="i3s">PG 호출을 트랜잭션의 마지막 문장으로 옮기고, 주문 행을 FOR UPDATE로 잠갔습니다.</span></div>
+        <div><b data-i18n="lbP">문제</b><span data-i18n="i3p">결제 회사에서는 환불됐는데 DB 작업이 실패하면, 돈은 돌려줬는데 주문은 ‘결제 완료’로 남을 수 있었습니다.</span></div>
+        <div><b data-i18n="lbC">원인</b><span data-i18n="i3c">결제 회사에 보낸 요청은 DB처럼 되돌릴(롤백) 수 없습니다.</span></div>
+        <div><b data-i18n="lbS">해결</b><span data-i18n="i3s">결제 회사 취소 요청을 맨 마지막 순서로 옮기고, 처리 중인 주문은 잠가서 다른 요청이 건드리지 못하게 했습니다.</span></div>
       </div>
     </details>
     <details class="issue">
-      <summary><span class="q">#4</span><span data-i18n="i4">언어 전환 시 레이아웃 흔들림</span></summary>
+      <summary><span class="q">#4</span><span data-i18n="i4">언어를 바꾸면 화면이 흔들렸어요</span></summary>
       <div class="issue__body">
-        <div><b>PROBLEM</b><span data-i18n="i4p">한·일을 오갈 때마다 글자 폭과 행 높이가 달라졌습니다.</span></div>
-        <div><b>CAUSE</b><span data-i18n="i4c">Noto Sans JP에 한글 글리프가 없어 한국어만 시스템 폰트로 대체되었습니다.</span></div>
-        <div><b>SOLUTION</b><span data-i18n="i4s">한글·가나·한자를 모두 가진 Pretendard JP로 통일하고 언어별 줄바꿈 규칙을 분리했습니다.</span></div>
+        <div><b data-i18n="lbP">문제</b><span data-i18n="i4p">한국어와 일본어를 바꿀 때마다 글자 크기와 줄 간격이 조금씩 달라졌습니다.</span></div>
+        <div><b data-i18n="lbC">원인</b><span data-i18n="i4c">쓰던 일본어 폰트(Noto Sans JP)에 한글이 없어서, 한국어만 다른 폰트로 바뀌어 나왔습니다.</span></div>
+        <div><b data-i18n="lbS">해결</b><span data-i18n="i4s">한글과 일본어가 모두 들어 있는 Pretendard JP 폰트로 통일했습니다.</span></div>
       </div>
     </details>
   </div>
 </section>
 
-<!-- =============================== 09 한계와 개선 =============================== -->
+<!-- =============================== 09 돌아보며 =============================== -->
 <section id="limits">
-  <div class="sec-head"><span class="num num--s">09</span><h2 data-i18n="t9">알려진 한계와 개선 계획</h2></div>
-  <p class="sec-lede" data-i18n="limL">지금 구조에서 스스로 찾은 약점입니다.</p>
-  <div class="limits">
-    <div class="limit"><div><small>NOW</small><b data-i18n="L1a">리다이렉트 기반 결제 확정</b><span class="muted" data-i18n="L1b">브라우저가 성공 URL로 돌아오지 못하면 결제는 됐는데 주문이 없는 상태가 생길 수 있습니다.</span></div><div><small>NEXT</small><b data-i18n="L1c">웹훅 + 대사(reconciliation)</b><span class="muted" data-i18n="L1d">Stripe <code>checkout.session.completed</code>, Toss 웹훅을 받아 같은 멱등 로직으로 확정하고, 미확정 건을 주기적으로 대조합니다.</span></div></div>
-    <div class="limit"><div><small>NOW</small><b data-i18n="L2a">CSRF 비활성화</b><span class="muted" data-i18n="L2b">개발 편의를 위해 꺼 둔 상태입니다.</span></div><div><small>NEXT</small><b data-i18n="L2c">CSRF 토큰 적용</b><span class="muted" data-i18n="L2d">Thymeleaf 폼에 토큰을 넣고, 결제 콜백처럼 외부에서 들어오는 경로만 예외로 둡니다.</span></div></div>
-    <div class="limit"><div><small>NOW</small><b data-i18n="L3a">고정 환율 (10원 = 1엔)</b><span class="muted" data-i18n="L3b">실제 환율과 차이가 나고, 결제 당시 환율이 기록되지 않습니다.</span></div><div><small>NEXT</small><b data-i18n="L3c">환율 스냅샷 저장</b><span class="muted" data-i18n="L3d">환율 API 값을 주문에 함께 저장해 환불·정산 때 같은 값을 씁니다.</span></div></div>
-    <div class="limit"><div><small>NOW</small><b data-i18n="L4a">자동화 테스트 부족</b><span class="muted" data-i18n="L4b">결제·환불 시나리오를 수동으로 확인했습니다.</span></div><div><small>NEXT</small><b data-i18n="L4c">PG 목(mock) + 시나리오 테스트</b><span class="muted" data-i18n="L4d"><code>PaymentGateway</code>를 테스트 대역으로 바꿔 중복 승인·금액 위조·PG 실패 롤백을 고정합니다.</span></div></div>
-    <div class="limit"><div><small>NOW</small><b data-i18n="L5a">PG 호출 설정 기본값</b><span class="muted" data-i18n="L5b">호출마다 RestClient를 새로 만들고 타임아웃을 지정하지 않았습니다.</span></div><div><small>NEXT</small><b data-i18n="L5c">공용 클라이언트 + 타임아웃</b><span class="muted" data-i18n="L5d">빈으로 등록한 클라이언트에 연결·응답 타임아웃을 걸고, 승인 요청에 멱등 키 헤더를 붙입니다.</span></div></div>
+  <div class="sec-head"><span class="num num--s">09</span><h2 data-i18n="t9">돌아보며 — 배운 점과 앞으로</h2></div>
+  <p class="sec-lede" data-i18n="limL">혼자 처음부터 끝까지 만들어 보니, 할 수 있게 된 것만큼 아직 모르는 것도 많다는 걸 알게 됐습니다. 만들면서 배운 점, 지금 코드에서 아쉬운 점, 앞으로 공부하고 만들어 보고 싶은 것을 솔직하게 적어 둡니다.</p>
+
+  <h3 class="sub" data-i18n="lrT">만들면서 배운 점</h3>
+  <div class="grid2 learn">
+    <div class="box"><b data-i18n="lr1">결제는 ‘성공 화면’에서 끝나지 않았습니다</b><p data-i18n="lr1d">처음에는 결제창에서 성공으로 돌아오면 끝이라고 생각했습니다. 새로고침 한 번에 포인트가 두 번 들어갈 수 있다는 걸 알고 나서, 서버가 직접 확인한 결과만 믿기로 했습니다.</p></div>
+    <div class="box"><b data-i18n="lr2">순서 하나로 데이터가 틀어질 수 있었습니다</b><p data-i18n="lr2d">환불 기능을 만들며 결제 회사에 보낸 요청은 되돌릴 수 없다는 걸 처음 알았습니다. 무엇을 먼저 처리해야 하는지 처음으로 깊게 고민해 본 경험이었습니다.</p></div>
+    <div class="box"><b data-i18n="lr3">막히면 공식 문서부터 봅니다</b><p data-i18n="lr3d">토스 결제창 오류로 블로그 글만 보며 한참 헤매다가, 공식 문서의 버전별 변경 사항에서 답을 찾았습니다. 그 뒤로는 문서를 먼저 확인하는 습관이 생겼습니다.</p></div>
+    <div class="box"><b data-i18n="lr4">다시 읽어야 보이는 것들이 있었습니다</b><p data-i18n="lr4d">포트폴리오용 설계서를 정리하면서, 테이블끼리의 연결 설정(FK)이 빠진 곳처럼 만들 때 놓친 부분을 찾았습니다. 만들고 끝내지 않고 다시 돌아보는 시간이 필요하다는 걸 느꼈습니다.</p></div>
   </div>
+
+  <h3 class="sub" data-i18n="fxT">아쉬운 점과 고치고 싶은 점</h3>
+  <div class="limits">
+    <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L1a">테스트 코드가 거의 없습니다</b><span class="muted" data-i18n="L1b">결제·환불은 테스트용 키로 직접 눌러 보며 확인했습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L1c">JUnit · Mockito를 공부해서 결제부터</b><span class="muted" data-i18n="L1d">실제 결제 회사 대신 가짜 객체를 넣어서, 중복 결제·금액 불일치·환불 실패 같은 상황을 테스트로 남기고 싶습니다.</span></div></div>
+    <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L2a">CSRF 보호를 꺼 두었습니다</b><span class="muted" data-i18n="L2b">다른 사이트에서 몰래 요청을 보내는 공격을 막는 기능인데, 개발 중에 폼 전송이 막혀서 일단 꺼 둔 상태입니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L2c">원리부터 제대로 이해하고 다시 켜기</b><span class="muted" data-i18n="L2d">Spring Security가 어떻게 동작하는지 공부한 뒤 다시 켜고, 결제 회사에서 돌아오는 주소처럼 꼭 필요한 곳만 예외로 두겠습니다.</span></div></div>
+    <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L3a">DB 정리가 덜 됐습니다</b><span class="muted" data-i18n="L3b">테이블끼리의 연결 설정(FK)이 빠진 곳이 있고, 테이블마다 문자 정렬 규칙이 섞여 있습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L3c">빠진 설정을 채우고 규칙 통일하기</b><span class="muted" data-i18n="L3d">DB 설계서의 ‘다시 보며 알게 된 점’을 하나씩 지워 가며 정리하고, 바꾼 이유를 커밋 메시지에 남기겠습니다.</span></div></div>
+    <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L4a">결제가 끝난 뒤 돌아오는 페이지에서만 주문을 저장합니다</b><span class="muted" data-i18n="L4b">결제 후 바로 브라우저를 닫으면, 결제는 됐는데 주문이 없을 수 있습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L4c">웹훅 공부하기</b><span class="muted" data-i18n="L4d">결제 회사가 결과를 서버에 직접 알려 주는 기능(웹훅)을 받아서, 브라우저와 상관없이 주문이 저장되게 만들고 싶습니다.</span></div></div>
+    <div class="limit"><div><small data-i18n="nowL">지금</small><b data-i18n="L5a">환율이 고정값(10원 = 1엔)입니다</b><span class="muted" data-i18n="L5b">실제 환율과 차이가 나고, 결제했을 때의 환율이 남지 않습니다.</span></div><div><small data-i18n="nextL">이렇게 해 보고 싶어요</small><b data-i18n="L5c">환율 API 연동</b><span class="muted" data-i18n="L5d">결제할 때의 환율을 주문에 함께 저장해서, 환불할 때도 같은 값을 쓰고 싶습니다.</span></div></div>
+  </div>
+
+  <h3 class="sub" data-i18n="stdT">앞으로 공부하고 만들어 보고 싶은 것</h3>
+  <div class="grid2">
+    <div class="box"><b data-i18n="sd1">공부할 것</b>
+      <ul class="todo">
+        <li data-i18n="sd1a">테스트 코드 (JUnit 5, Mockito)</li>
+        <li data-i18n="sd1b">JPA — 같은 기능을 MyBatis와 비교해 보기</li>
+        <li data-i18n="sd1c">Docker와 클라우드 배포 (AWS)</li>
+        <li data-i18n="sd1d">웹훅, 동시에 들어오는 요청 테스트</li>
+      </ul></div>
+    <div class="box"><b data-i18n="sd2">Kobo에 더해 보고 싶은 기능</b>
+      <ul class="todo">
+        <li data-i18n="sd2a">주문 중 일부 작품만 환불하기</li>
+        <li data-i18n="sd2b">크리에이터가 만드는 할인 쿠폰</li>
+        <li data-i18n="sd2c">매달 자동으로 결제되는 후원(구독)</li>
+        <li data-i18n="sd2d">태그로 찾는 검색</li>
+      </ul></div>
+  </div>
+  <p class="closing" data-i18n="closing">Kobo는 여기서 끝난 프로젝트가 아니라 계속 고쳐 나갈 프로젝트입니다. 위 목록을 하나씩 지워 가는 과정도 GitHub에 남기겠습니다.</p>
 </section>
 
 </main>
@@ -712,70 +754,120 @@ validatePoint(buyerId, total, usedPoint);
   'use strict';
   /* 한/일 전환: 한국어는 HTML 그대로, 일본어만 JA 사전에 적어 둡니다. */
   var JA = {
-    docsT:'設計書', docsN:'カードをクリックすると設計書が開きます。設計書上部の「ポートフォリオへ」ボタンでこの位置に戻れます。',
-    dc1:'要件定義書', dc1d:'何を作るか: ユーザー種別ごとの機能、非機能要件、決済・精算のルール',
-    dc2:'システム設計書', dc2d:'どう動くか: レイヤー構成、URL別の権限、処理フロー、URL設計、セキュリティ対策',
-    dc3:'データベース設計書', dc3d:'何を保存するか: 19テーブルのカラム、制約、削除ルール、コード値',
-    dc4d:'テーブルがどうつながるか: 決済・精算の主要8テーブルを1枚の図で',
-    toc:'CONTENTS', t0:'概要', t1:'アーキテクチャ', t2:'決済連携シーケンス', t3:'データモデル', t4:'状態遷移', t5:'整合性と並行性', t6:'セキュリティ', t7:'多言語対応 (韓国語・日本語)', t8:'トラブルシューティング', t9:'既知の課題と改善計画',
-    h1:'<span class="k">Kobo</span> — 2つのPGをひとつの注文ドメインにつないだデジタル作品マーケット',
-    lede:'クリエイターがキャラクター・背景・衣装などのデジタル作品を販売するマーケットです。韓国は<b>Toss Payments(KRW)</b>、日本は<b>Stripe(JPY)</b>で決済し、決済承認から購入確定・精算・出金・返金まで、<b>お金が動くすべての段階をサーバーで検証し、状態として管理する</b>ことに注力しました。',
-    mType:'形態', mTypeV:'個人プロジェクト (設計・バックエンド・画面)', mPeriod:'期間', treeLabel:'パッケージ構成',
-    s1:'PG連携', s2:'テーブル', s3:'エンドポイント', s4:'サービス', s5:'画面テンプレート', s6:'権限 (非会員含む)',
+    // 개요
+    h1:'<span class="k">Kobo</span> — 韓国は Toss Payments、日本は Stripe で決済できるデジタル作品マーケット',
+    lede:'キャラクター・背景・衣装などのデジタル作品を売り買いできるマーケットです。韓国のユーザーは<b>Toss Payments でウォン</b>、日本のユーザーは<b>Stripe で円</b>の決済を行います。決済から返金、販売者にお金が届くまで、<b>金額が一度も間違わないようにすること</b>にいちばん気を配りました。',
+    mType:'形態', mTypeV:'個人プロジェクト (企画・バックエンド・画面をすべて一人で)', mPeriod:'期間', treeLabel:'フォルダ構成',
+    s1:'決済サービス連携', s2:'DBテーブル', s3:'機能URL', s4:'サービスクラス', s5:'画面', s6:'ユーザーの種類',
+    tocLabel:'目次', docsT:'設計書', n1:'全体の構成', n2:'決済の流れ', n3:'データの保存', n4:'状態の変化', n5:'金額を守る', n6:'セキュリティ', n7:'韓・日対応', n8:'問題と解決', n9:'振り返り',
+    docsN:'カードをクリックすると設計書が開きます。設計書上部の「ポートフォリオへ」ボタンでこの位置に戻れます。',
+    dc1:'要件定義書', dc1d:'何を作ったか: ユーザーごとの機能一覧と、決済・精算のルール',
+    dc2:'システム設計書', dc2d:'どう動くか: 全体の構成、ページごとの権限、処理の順番',
+    dc3:'データベース設計書', dc3d:'何を保存するか: 19テーブルと各項目の意味',
+    dc4d:'テーブル同士がどうつながるか: 1枚の図で',
     demoT:'デモ動画', demoSoon:'動画を準備中です', demoSoon2:'ウォン決済 → 円決済 → ポイントチャージ → 管理者による返金の順に収録予定です',
-    archL:'一般的なMVCのレイヤー構成に、外部決済連携だけを <code>payment</code> パッケージに分離しました。サービス層は「どのPGか」ではなく「どんな注文か」を扱います。',
-    l1:'Thymeleaf 54画面・Vanilla JS・Toss SDK v2', l2:'ロール別URL認可・BCrypt・アカウント状態インターセプター', l3:'リクエスト検証・リダイレクト/コールバック処理 (20)', l4:'トランザクション境界・ドメインルール (26)', l5:'PaymentGateway ← Toss / Stripe 実装 → 外部API', l6:'MyBatis XML・条件付きUPDATE・FOR UPDATE (19)', l7:'19テーブル・UNIQUE制約を最後の防御線に',
-    d1t:'なぜJPAではなくMyBatisか', d1d:'残高の差し引きや状態遷移など「条件を満たすときだけ更新する」SQLが中心なので、クエリがそのまま見える方を選びました。',
-    d2t:'PGはインターフェースの裏へ', d2d:'承認方式はPGごとに異なるため実装クラスに置き、共通する「キャンセル」だけをインターフェースにしました。返金ロジックはPGの種類を知りません。',
-    d3t:'ポリシーは状態を持たないクラスに', d3d:'チャージの還元率と金額範囲は <code>ChargePolicy</code> の一か所に。画面の表・ボタン・実際の付与が同じ値を使います。',
-    d4t:'機密情報はコードの外へ', d4d:'DBのパスワードとPGのキーは、環境変数またはGit管理外のlocalプロファイルからのみ読み込みます。',
-    payL:'2つのPGは流れが異なります。Toss はブラウザが決済画面を開き、サーバーが<b>承認(confirm)</b>する方式。Stripe はサーバーが<b>セッションを作成</b>し、戻ってきた後にセッションを照会して検証する方式です。★ は金額・注文番号を検証するポイントです。',
-    ta1:'GET /orders/checkout', ta2:'merchantUid 発行・clientKey', ta3:'requestPayment() (SDK v2)', ta4:'successUrl?paymentKey&amp;amount', ta5:'GET /orders/success',
-    ta6:'★ DB価格で合計を再計算<br>ポイント残高・上限を確認 → 金額を照合', ta7:'POST /v1/payments/confirm', ta8:'注文・注文商品を保存<br>ポイント差し引き・カート整理',
-    sa1:'合計を再計算 → ウォンを円に<br>max(50, round(KRW/10))', sa2:'Session.create (jpy)', sa3:'Session.retrieve', sa4:'★ status = paid<br>★ client_reference_id = 注文番号<br>★ amount_total = 想定の円額', sa5:'PaymentIntent ID(pi_…)を<br>取引キーとして注文を保存',
-    gwT:'PGの抽象化と円換算',
-    pointOnly:'お支払い金額が0ウォン(ポイント全額)の場合はPGを呼ばず、<code>POINT_ONLY_{merchantUid}</code> を取引キーとして保存します。ポイントチャージも同じゲートウェイを再利用しています。',
-    dataL:'全19テーブルのうち、お金に関わる主要な6つです。残高は <code>member</code> に持たせ、すべての増減に根拠となる行(注文・精算・チャージ・出金申請)が残るようにしました。',
-    eMember:'会員', eOrders:'注文', eItem:'注文商品', eSettle:'精算', ePayout:'出金申請', eCharge:'ポイントチャージ', eTx:'paymentKey | pi_', eIdem:'冪等キー', eUid:'サーバー発行',
-    dataMore:'その他: product・product_image・cart_item・review・product_report・inquiry・notice・notice_read・notification・creator_application・creator_follow・password_reset_token・admin_audit_log',
-    stateL:'すべての状態変更は <code>WHERE status = \'前の状態\'</code> を付けた条件付きUPDATEで、影響行数が0なら例外として扱います。同じ遷移が二度起きることはありません。',
-    tr1:'初回ダウンロード', tr2:'購入者キャンセル', tr3:'管理者返金', tr4:'購入確定時に作成', tr5:'管理者返金', tr6:'入金確認', tr7:'差し戻し + 残高復元',
-    n1t:'キャンセルと返金を分離', n1d:'購入者のキャンセルは、CONFIRMED の商品がひとつでもあれば不可。管理者の返金は確定後も可能で、積み立て済みの精算を回収(reversed_at)し、クリエイター残高から差し引きます。',
-    n2t:'手数料と精算', n2d:'購入確定の時点で gross − fee(10%) = net を記録し、<code>creator_balance</code> に加算します。出金申請は1万ウォンから。申請と同時に残高から差し引いて確保します。',
-    ccL:'お金が動く機能は「正常系」よりも「再読み込み・同時クリック・外部APIの失敗」といった例外系で間違えやすいものです。それぞれのリスクにどんな仕組みを入れたかをまとめました。',
-    b1:'冪等性', c1t:'決済完了コールバックの重複呼び出し', c1d:'成功URLは GET なので、再読み込みや戻る操作で再度アクセスされることがあります。ポイントチャージは三重に防いでいます。',
-    c1g1:'処理前に merchant_uid で既存記録を照会 → あればその結果を返す', c1g2:'point_charge.merchant_uid に UNIQUE', c1g3:'同時リクエストは DuplicateKeyException を捕捉して付与をスキップ', c1g4:'既存記録の会員が異なればエラー',
-    b2:'外部呼び出しの順序', c2t:'返金途中の失敗による部分反映', c2d:'PGのキャンセルはDBトランザクションで取り消せません。そのため、取り消し可能な処理をすべて終えてから、PGを最後に呼び出します。PGが失敗すれば例外で全体がロールバックされ、DBが失敗すればPGは呼ばれません。',
-    c2g1:'注文行を SELECT … FOR UPDATE', c2g2:'条件付きUPDATEで PAID → CANCELED', c2g3:'精算の回収・ポイント復元・監査ログ・通知', c2g4:'最後にPGキャンセル (実決済額0なら省略)',
-    b3:'アトミックな条件付き更新', c3t:'残高超過の出金申請 / 同時処理', c3d:'「残高を照会してから差し引く」を2文に分けると、その間に別のリクエストが割り込めます。確認と差し引きをひとつのUPDATEにまとめ、影響行数で成否を判断します。',
-    c3g1:'残高不足なら0行 → 例外', c3g2:'管理者の処理も status = \'REQUESTED\' のときだけ', c3g3:'管理者2人が同時に押しても反映は一度だけ',
-    b4:'入力を信用しない', c4t:'クライアントが送ってくる金額', c4d:'コールバックURLの amount や画面の利用ポイントは、いずれも改ざん可能な値です。サーバーはこれらを「照合対象」としてだけ使い、基準値は常にDBから作り直します。',
-    c4g1:'商品価格をDBで再集計・販売停止商品を含めば拒否', c4g2:'自分の作品・購入済みの作品は拒否', c4g3:'利用ポイント ≤ 保有ポイント、≤ 商品合計', c4g4:'チャージ額は1,000ウォン単位・1,000〜500,000ウォン',
-    secL:'「開く必要があるものだけを開く」を基準に、認可の範囲を絞りました。',
-    thA:'領域', thB:'内容',
-    sa:'URL認可', sad:'<code>/creator/**</code> は CREATOR、<code>/admin/**</code> は ADMIN。アップロードフォルダはサムネイル・プロフィール・プレビューのみ公開し、販売ファイルのパスは公開対象から除外。クリエイタープロフィールは GET のみ公開、フォロー(POST)はログイン必須。',
-    sb:'ファイルのダウンロード', sbd:'静的パスでは公開せず、コントローラー経由で送信。リクエストしたのが購入者本人か、商品が PAID・CONFIRMED かを確認してから返します。',
-    sc:'アップロード', scd:'画像は5MBまで。ファイル名の拡張子は信用せず、先頭12バイト(ファイルシグネチャ)で実際の形式を判別し、保存ファイル名はUUIDで新たに生成。',
-    sd:'パスワード再設定', sdd:'SecureRandom 32バイトのトークンをメールで送り、DBには SHA-256 ハッシュのみを保存。有効期限内かつ未使用のトークンだけを条件付きUPDATEで消費(1回限り)。',
-    se:'セッション中の停止', sed:'ログイン時だけでなくリクエストごとに会員の状態を確認するインターセプターにより、管理者が停止すると次のリクエストで即ログアウト。',
-    sf:'管理者の操作', sfd:'返金・出金・停止などは <code>admin_audit_log</code> に、誰が・何を・なぜ行ったかを記録。返金理由は必須(最大200文字)。',
-    sg:'機密情報', sgd:'パスワードは BCrypt でハッシュ化。DB・PGのキーは環境変数 / Git管理外のプロファイルに分離し、リポジトリにはサンプルファイルのみを含めています。',
-    i18nL:'決済手段が地域に結びついているため、画面の言語もサービスの一部でした。',
-    i1t:'辞書はひとつのファイルに', i1d:'4か所にコピーされていた文言辞書と切り替え関数を <code>kobo-i18n.js</code> ひとつに統合しました。文言は約780個、<code>{amount}</code> のようなプレースホルダーで語順の違いに対応しています。',
-    i2t:'サーバーと同じ言語に', i2d:'選んだ言語をCookieに保存し、サーバーの <code>CookieLocaleResolver</code> が同じCookieを読むことで、サーバーが生成するメッセージと画面の文言がずれないようにしました。',
-    i3t:'エラーもキーで', i3d:'サービスの例外は文章ではなく <code>pc.err.amount</code> のような文言キーを持たせて投げ、画面が現在の言語に置き換えて表示します。',
-    i1:'Toss SDK v2 で決済画面を呼ぶと INVALID_PARAMETERS', i1p:'決済ボタンを押すと、決済画面ではなくパラメーターエラーが返されました。', i1c:'v1 時代のオプション <code>windowTarget: "popup"</code> が残っていました。v2 は "self" / "iframe" のみ受け付けます。', i1s:'オプションを外して SDK の標準動作を使い、成功・失敗URLへのリダイレクトで流れを統一しました。',
-    i2:'成功コールバックの再呼び出しによるポイント二重付与の恐れ', i2p:'決済完了URLを再読み込みすると、同じ決済でポイントが再度付与される可能性がありました。', i2c:'「承認 → 付与」だけで、処理済みかを確認する段階とDB制約がありませんでした。', i2s:'事前照会 + UNIQUE + DuplicateKeyException の処理で冪等にしました。(05 参照)',
-    i3:'管理者返金時のPGとDBの不一致', i3p:'PGで返金した後にDB処理が失敗すると、「お金は返したのに注文は決済済み」のまま残る恐れがありました。', i3c:'外部API呼び出しをトランザクションの途中に置くと、ロールバックの対象になりません。', i3s:'PG呼び出しをトランザクションの最後に移し、注文行を FOR UPDATE でロックしました。',
-    i4:'言語切り替え時のレイアウトのずれ', i4p:'韓・日を切り替えるたびに、文字幅や行の高さが変わっていました。', i4c:'Noto Sans JP にはハングルのグリフがなく、韓国語だけがシステムフォントに置き換わっていました。', i4s:'ハングル・かな・漢字をすべて含む Pretendard JP に統一し、言語ごとの改行ルールを分けました。',
-    limL:'現在の構成で、自分で見つけた弱点です。',
-    L1a:'リダイレクト前提の決済確定', L1b:'ブラウザが成功URLに戻れないと、決済は済んだのに注文がない状態が起こり得ます。', L1c:'Webhook + 突合(reconciliation)', L1d:'Stripe の <code>checkout.session.completed</code> や Toss の Webhook を受け、同じ冪等ロジックで確定し、未確定分を定期的に突き合わせます。',
-    L2a:'CSRF を無効化', L2b:'開発の都合でオフにしている状態です。', L2c:'CSRF トークンの適用', L2d:'Thymeleaf のフォームにトークンを入れ、決済コールバックのように外部から入るパスだけを例外にします。',
-    L3a:'固定レート (10ウォン = 1円)', L3b:'実際の為替とずれがあり、決済時点のレートも記録されません。', L3c:'為替スナップショットの保存', L3d:'為替APIの値を注文と一緒に保存し、返金・精算時にも同じ値を使います。',
-    L4a:'自動テストの不足', L4b:'決済・返金のシナリオは手動で確認しました。', L4c:'PGのモック + シナリオテスト', L4d:'<code>PaymentGateway</code> をテストダブルに差し替え、二重承認・金額改ざん・PG失敗時のロールバックを固定します。',
-    L5a:'PG呼び出しの設定がデフォルトのまま', L5b:'呼び出しのたびに RestClient を生成し、タイムアウトも指定していません。', L5c:'共通クライアント + タイムアウト', L5d:'Bean として登録したクライアントに接続・応答タイムアウトを設定し、承認リクエストに冪等キーのヘッダーを付けます。'
+
+    // 01 전체 구조
+    t1:'全体の構成',
+    archL:'Spring Boot の基本的な構成(画面 → コントローラー → サービス → DB)に沿って作り、決済会社とやり取りするコードだけを <code>payment</code> フォルダにまとめました。そのおかげで、注文や返金のコードは「どの決済会社か」を気にしなくて済みます。',
+    l1:'画面 (Thymeleaf 54画面 + Toss の決済画面)', l2:'ログイン・ページごとの権限チェック', l3:'リクエストを受けて、適切な処理につなぐ (20個)', l4:'実際の処理ルール (26個)', l5:'決済会社とのやり取り (Toss・Stripe)', l6:'SQLの実行 (MyBatis、19個)', l7:'データの保存 (19テーブル)',
+    d1t:'SQLを直接書く MyBatis を選んだ理由', d1d:'残高を減らしたり注文の状態を変えたりする処理が多いので、実際にどんなSQLが動くのかを目で確かめられる方が理解しやすかったからです。',
+    d2t:'決済会社ごとのコードは一か所に', d2d:'Toss と Stripe は使い方が違うのでクラスを分け、どちらにもある「決済のキャンセル」だけ同じ名前にそろえました。返金のコードはどの会社かを知らなくても動きます。',
+    d3t:'ポイント還元のルールはひとつのファイルだけで', d3d:'還元率を <code>ChargePolicy</code> の一か所で管理しているので、数字をひとつ変えるだけで画面の表と実際に付与されるポイントが一緒に変わります。',
+    d4t:'パスワードや決済キーは GitHub に上げない', d4d:'DBのパスワードと決済キーは、環境変数か、Git に上がらない設定ファイルからだけ読み込みます。',
+
+    // 02 결제 흐름
+    t2:'決済はこう流れます',
+    payL:'Toss と Stripe は決済の仕組みが少し違います。Toss は決済画面から戻ってきた後、こちらのサーバーが<b>「この決済を承認してください」</b>ともう一度お願いし、Stripe はサーバーが<b>先に決済ページを作り</b>、戻ってきた後に決済内容を照会して確認します。★ は金額が合っているかを確認する場所です。',
+    tossT:'Toss Payments <span class="pg" style="background:var(--mint-soft)">ウォン</span>', jpy:'円',
+    acB:'ブラウザ', acK:'Kobo サーバー', acT:'Toss',
+    ta1:'注文画面を開く', ta2:'注文番号を発行', ta3:'決済画面を開く', ta4:'決済完了 → 戻る', ta5:'決済結果を渡す',
+    ta6:'★ DBの価格で金額を再計算<br>→ 決済金額と同じか比べる', ta7:'決済の承認をお願い', ta7r:'承認完了', ta8:'注文を保存・ポイントを差し引き<br>・カートを空にする',
+    sb1:'円の決済を開始', sa1:'金額を再計算 → 円に換算<br>(10ウォン = 1円、最低50円)', sa2:'決済ページを作る', sb2:'ページのURL', sb3:'決済ページへ移動', sa3:'決済内容を照会',
+    sa4:'★ 決済されたか<br>★ 注文番号が同じか<br>★ 円の金額が合っているか', sa5:'返金に使う決済番号(pi_…)と<br>一緒に注文を保存',
+    gwT:'決済会社が違っても、同じ方法でキャンセル',
+    cap1:'キャンセルの方法を同じ名前にそろえたので、返金のコードは決済番号を見るだけで、正しい会社にキャンセルをお願いできます。',
+    cap2:'ウォンを円に換算するとき、Stripe のルール(小数なし、最低50円)を守るようにしました。',
+    pointOnly:'ポイントで全額支払う場合(お支払い金額0ウォン)は、決済会社を通さずにすぐ注文を保存します。ポイントチャージも、上の決済コードをそのまま使い回しています。',
+
+    // 03 데이터 저장
+    t3:'お金に関わるデータはこう保存します',
+    dataL:'19テーブルのうち、お金に関わる6つです。会員のポイントと精算残高は <code>member</code> テーブルに持たせ、残高が変わるたびに<b>なぜ変わったのか(注文・精算・チャージ・出金申請)</b>の記録が必ず残るようにしました。',
+    eMember:'会員', eRole:'一般・販売者・管理者', ePoint:'保有ポイント', eBal:'精算残高', eStatus:'正常・停止・退会',
+    eOrders:'注文', eBuyer:'購入者', eUid:'注文番号', eTx:'決済番号', eAmt:'合計・ポイント・決済額', eOst:'決済済み・キャンセル',
+    eItem:'注文商品', eOrd:'どの注文か', ePrd:'どの作品か', eSel:'販売者', ePrice:'購入時の価格', eIst:'決済・確定・キャンセル',
+    eSettle:'精算', eOne:'商品1件につき1回', eFee:'販売価格・手数料・受取額', eRev:'返金時に記録',
+    ePayout:'出金申請', eReq:'申請額', ePst:'申請・出金・差し戻し', eAdm:'処理した管理者',
+    eCharge:'ポイントチャージ', eWho:'チャージした人', eIdem:'二重チャージ防止', ePay:'決済額', eBonus:'基本・還元ポイント',
+    relLine:'<span>PK = 固有の番号</span><span>FK = 他のテーブルとつながる</span><span>UQ = 同じ値は登録不可</span><span>ピンクの行 = 残高・状態</span>',
+    dataMore:'残りの13テーブルは、作品・カート・レビュー・通報・お問い合わせ・お知らせ・通知・フォローなどです。全体はデータベース設計書と ERD にあります。',
+
+    // 04 상태 변화
+    t4:'注文の状態はこう変わります',
+    stateL:'状態は決まった順番でしか変わらないようにしました。たとえば「決済済み」の注文だけを「キャンセル」にできるので、同じ注文が二重にキャンセルされたり、キャンセル済みの注文がまた確定したりすることはありません。',
+    smItem:'注文商品', smSettle:'精算', smPay:'出金申請',
+    stPaid:'決済済み', stConf:'購入確定', stCan:'キャンセル', stSet:'精算済み', stRev:'精算を回収', stReq:'申請中', stDone:'出金完了', stRej:'差し戻し',
+    tr1:'初めてダウンロード', tr2:'購入者がキャンセル', tr3:'管理者が返金', tr4:'購入が確定したら', tr5:'管理者が返金', tr6:'振込完了', tr7:'差し戻し + 残高を戻す',
+    n1t:'購入者のキャンセルと管理者の返金は別もの', n1d:'購入者がキャンセルできるのはダウンロードする前までです。管理者はダウンロード後でも返金でき、その場合は販売者にすでに積み立てられた精算金も取り戻します。',
+    n2t:'販売者にお金が届くまで', n2d:'購入が確定すると、販売価格から手数料10%を引いた金額が販売者の残高に積み立てられます。販売者は1万ウォンから出金を申請でき、申請した瞬間にその金額を残高から先に差し引いておきます。',
+
+    // 05 금액 지키기
+    t5:'金額を間違えないための4つの工夫',
+    ccL:'決済の機能は、普段はうまく動いても、<b>再読み込みやボタンの二度押し、決済会社からの応答の失敗</b>といった場面で問題が起きやすいものです。それぞれの場面でどう防いだかをまとめました。',
+    b1:'二重処理の防止', c1t:'決済完了の画面を再読み込みしたら?', c1d:'同じ決済でポイントが二重に入ってしまう可能性があります。そこで三重に防ぎました。',
+    c1g1:'処理する前に、すでに処理した決済かを先に確認', c1g2:'DBでも、同じ注文番号は二度保存できないように設定', c1g3:'ほぼ同時に2回届いても、2回目はポイントを付与しない', c1g4:'他の会員の注文番号ならエラー',
+    b2:'処理の順番', c2t:'返金の途中でエラーが起きたら?', c2d:'決済会社に送ったキャンセルのお願いは取り消せません。そこで、DBの処理を先に全部終えてから、決済会社へのキャンセルは<b>一番最後</b>にお願いします。途中で失敗すると、DBの処理はすべて元に戻ります(ロールバック)。',
+    c2g1:'返金中の注文は、他のリクエストが触れないようにロック', c2g2:'「決済済み」の注文だけを「キャンセル」に変更', c2g3:'精算金の回収・ポイントの返却・記録・通知', c2g4:'最後に決済会社へキャンセルをお願い',
+    b3:'同時リクエスト', c3t:'残高より多く出金を申請したら?', c3d:'「残高の確認」と「残高を減らす」を別々に行うと、その間に別のリクエストが割り込めます。そこでSQLひとつで<b>「残高が足りるときだけ減らす」</b>ようにしました。',
+    c3g1:'残高が足りなければ何も変わらずエラー', c3g2:'管理者の処理も「申請中」のときだけ', c3g3:'管理者2人が同時に押しても反映は1回だけ',
+    b4:'金額の再確認', c4t:'画面で金額を書き換えて送ったら?', c4d:'ブラウザから送られる金額は誰でも書き換えられます。そこでサーバーが<b>DBの価格で計算し直し</b>、その値と違えば決済を進めません。',
+    c4g1:'DBの価格で合計を再計算・販売中でない作品は拒否', c4g2:'自分の作品・購入済みの作品は買えない', c4g3:'使うポイントは、持っているポイントと商品合計以下', c4g4:'チャージは1,000ウォン単位、1,000〜500,000ウォン',
+
+    // 06 보안
+    t6:'セキュリティ', secL:'「必要な人に、必要なものだけが見えるように」を基準に作りました。',
+    thA:'項目', thB:'どうしたか',
+    sa:'ページのアクセス権限', sad:'クリエイターのページはクリエイターだけ、管理者のページは管理者だけが入れます。販売ファイルが入ったフォルダは誰にも公開していません。',
+    sb:'ファイルのダウンロード', sbd:'販売ファイルはURLで直接開けず、サーバーが「この人が買った作品か」を確認してからだけ渡します。',
+    sc:'画像のアップロード', scd:'5MBまでアップロードできます。ファイル名(.jpg など)だけを信用せず、ファイルの中身を直接確認して本物の画像かを調べ、保存するときは重ならない新しい名前を付けます。',
+    sd:'パスワードの再設定', sdd:'メールでワンタイムリンクを送ります。DBにはリンクの値をそのまま置かず、変換した値(ハッシュ)だけを保存し、時間が過ぎるか一度使うと二度と使えません。',
+    se:'停止された会員', sed:'ログインしている間も、リクエストのたびに会員の状態を確認するので、管理者が停止するとすぐにログアウトされます。',
+    sf:'管理者の作業記録', sfd:'返金・出金・停止などの作業は、誰が・何を・なぜ行ったかを記録に残します。返金するときは理由の入力が必須です。',
+    sg:'パスワード・キーの管理', sgd:'会員のパスワードは暗号化(BCrypt)して保存し、DBのパスワードや決済キーは GitHub に上がらない場所に置いています。',
+
+    // 07 한·일 지원
+    t7:'韓国語・日本語への対応',
+    i18nL:'韓国はウォン、日本は円で決済するので、画面も2つの言語で作りました。右上のボタンでいつでも切り替えられます。',
+    i1t:'翻訳の文言はひとつのファイルで', i1d:'いくつもの画面に散らばっていた翻訳の文言(約780個)を <code>kobo-i18n.js</code> ひとつにまとめました。金額が入る文は言語によって語順が違うので、<code>{amount}</code> のような空欄を用意して埋めています。',
+    i2t:'サーバーからの案内も同じ言語で', i2d:'選んだ言語を Cookie に保存し、サーバーも同じ Cookie を読むので、サーバーが送る案内の文言も画面と同じ言語で表示されます。',
+    i3t:'エラーメッセージも翻訳', i3d:'サーバーでエラーが起きたら、文章の代わりに <code>pc.err.amount</code> のような「文言の名前」を送り、画面が今の言語に合った文章に置き換えて表示します。',
+
+    // 08 문제 해결
+    t8:'つまずいた問題と解決', lbP:'問題', lbC:'原因', lbS:'解決',
+    i1:'Toss の決済画面が開きませんでした', i1p:'決済ボタンを押すと、決済画面の代わりに「INVALID_PARAMETERS」というエラーが出ました。', i1c:'旧バージョン(v1)で使っていた <code>windowTarget: "popup"</code> の設定が残っていましたが、新しいバージョン(v2)ではこの値が使えませんでした。', i1s:'その設定を消して標準の方法で決済画面を開き、決済が終わったら成功・失敗のページに戻るようにしました。',
+    i2:'再読み込みするとポイントがまた入る可能性がありました', i2p:'決済完了のページを再読み込みすると、同じ決済でポイントがもう一度付与される可能性がありました。', i2c:'「承認 → 付与」だけで、すでに処理した決済かを確かめる段階がありませんでした。', i2s:'処理の前に先に確認し、DBでも同じ注文番号が二度保存されないように防ぎました。(05 参照)',
+    i3:'返金中にエラーが出るとデータがずれる可能性がありました', i3p:'決済会社では返金されたのにDBの処理が失敗すると、お金は返したのに注文は「決済済み」のまま残る可能性がありました。', i3c:'決済会社に送ったお願いは、DBのように元に戻す(ロールバック)ことができません。', i3s:'決済会社へのキャンセルのお願いを一番最後に移し、処理中の注文はロックして他のリクエストが触れないようにしました。',
+    i4:'言語を切り替えると画面がぶれていました', i4p:'韓国語と日本語を切り替えるたびに、文字の大きさや行の間隔が少しずつ変わっていました。', i4c:'使っていた日本語フォント(Noto Sans JP)にハングルがなく、韓国語だけ別のフォントで表示されていました。', i4s:'ハングルと日本語の両方が入った Pretendard JP フォントに統一しました。',
+
+    // 09 돌아보며
+    t9:'振り返り — 学んだことと、これから',
+    limL:'ひとりで最初から最後まで作ってみて、できるようになったことと同じくらい、まだ知らないことも多いと気づきました。作りながら学んだこと、今のコードで心残りな点、これから勉強して作ってみたいことを正直に書いておきます。',
+    lrT:'作りながら学んだこと',
+    lr1:'決済は「成功画面」で終わりではありませんでした', lr1d:'最初は決済画面から成功で戻ってくれば終わりだと思っていました。再読み込み一回でポイントが二重に入り得ると知ってから、サーバーが自分で確認した結果だけを信じることにしました。',
+    lr2:'順番ひとつでデータがずれることがありました', lr2d:'返金機能を作りながら、決済会社に送ったお願いは取り消せないことを初めて知りました。何を先に処理すべきか、初めて深く考えた経験でした。',
+    lr3:'詰まったらまず公式ドキュメントを見ます', lr3d:'Toss の決済画面のエラーでブログ記事ばかり見てしばらく迷った末、公式ドキュメントのバージョンごとの変更点で答えを見つけました。それ以来、まずドキュメントを確認する習慣がつきました。',
+    lr4:'読み直して初めて見えるものがありました', lr4d:'ポートフォリオ用に設計書をまとめる中で、テーブル同士のつながりの設定(FK)が抜けている所など、作るときに見落としていた点に気づきました。作って終わりにせず、振り返る時間が必要だと感じました。',
+    fxT:'心残りな点と直したい点', nowL:'今', nextL:'こうしてみたい',
+    L1a:'テストコードがほとんどありません', L1b:'決済・返金はテスト用のキーで実際に操作して確認しました。', L1c:'JUnit・Mockito を学んで、まず決済から', L1d:'本物の決済会社の代わりに偽物のオブジェクトを入れて、二重決済・金額の不一致・返金失敗などの場面をテストとして残したいです。',
+    L2a:'CSRF 保護をオフにしています', L2b:'他のサイトからこっそりリクエストを送る攻撃を防ぐ機能ですが、開発中にフォーム送信がブロックされたので、ひとまずオフにしています。', L2c:'仕組みからきちんと理解して、再びオンにする', L2d:'Spring Security がどう動くかを勉強してからオンに戻し、決済会社から戻ってくるURLなど本当に必要な所だけを例外にします。',
+    L3a:'DBの整理が不十分です', L3b:'テーブル同士のつながりの設定(FK)が抜けている所があり、テーブルごとに文字の並び順のルールが混ざっています。', L3c:'抜けている設定を補い、ルールを統一する', L3d:'DB設計書の「見直して気づいたこと」をひとつずつ消しながら整理し、変更の理由をコミットメッセージに残します。',
+    L4a:'決済後に戻ってくるページでしか注文を保存していません', L4b:'決済の直後にブラウザを閉じると、決済は済んだのに注文がない状態になり得ます。', L4c:'Webhook を勉強する', L4d:'決済会社が結果をサーバーに直接知らせてくれる機能(Webhook)を受け取り、ブラウザに関係なく注文が保存されるようにしたいです。',
+    L5a:'為替レートが固定値(10ウォン = 1円)です', L5b:'実際のレートとずれがあり、決済したときのレートも残りません。', L5c:'為替APIとの連携', L5d:'決済したときのレートを注文と一緒に保存し、返金するときも同じ値を使えるようにしたいです。',
+    stdT:'これから勉強したいこと・作ってみたいもの',
+    sd1:'勉強すること', sd1a:'テストコード (JUnit 5、Mockito)', sd1b:'JPA — 同じ機能を MyBatis と比べてみる', sd1c:'Docker とクラウドへのデプロイ (AWS)', sd1d:'Webhook、同時に届くリクエストのテスト',
+    sd2:'Kobo に加えてみたい機能', sd2a:'注文の中の一部の作品だけを返金', sd2b:'クリエイターが作る割引クーポン', sd2c:'毎月自動で決済される支援(サブスク)', sd2d:'タグで探せる検索',
+    closing:'Kobo はここで終わったプロジェクトではなく、これからも直していくプロジェクトです。上のリストをひとつずつ消していく過程も GitHub に残していきます。'
   };
-  var KO_TITLE = document.title, JA_TITLE = 'Kobo — マルチPG決済バックエンドポートフォリオ';
+  var KO_TITLE = document.title, JA_TITLE = 'Kobo — 韓・日決済のデジタル作品マーケット ポートフォリオ';
   var nodes = document.querySelectorAll('[data-i18n]');
   var ariaNodes = document.querySelectorAll('[data-i18n-aria]');
   nodes.forEach(function(n){ n._ko = n.innerHTML; });
@@ -806,17 +898,28 @@ validatePoint(buyerId, total, usedPoint);
   var links = document.querySelectorAll('.toc a');
   var map = {};
   links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(e){
-        if (e.isIntersecting) {
-          links.forEach(function(a){ a.classList.remove('on'); });
-          if (map[e.target.id]) map[e.target.id].classList.add('on');
-        }
-      });
-    }, { rootMargin: '-30% 0px -60% 0px' });
-    Object.keys(map).forEach(function(id){ var el = document.getElementById(id); if (el) io.observe(el); });
+  /* 화면 위쪽(목차 바로 아래)을 지난 마지막 섹션을 '지금 읽는 곳'으로 표시 */
+  var ids = Object.keys(map);
+  var current = null, ticking = false;
+  function update(){
+    ticking = false;
+    var line = 140, found = null;
+    ids.forEach(function(id){
+      var el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= line) found = id;
+    });
+    if (found === current) return;
+    current = found;
+    links.forEach(function(a){ a.classList.remove('on'); });
+    var cur = map[found];
+    if (cur) {
+      cur.classList.add('on');
+      var ol = cur.closest('ol');
+      ol.scrollTo({ left: cur.offsetLeft - (ol.clientWidth - cur.offsetWidth) / 2, behavior: 'smooth' });
+    }
   }
+  window.addEventListener('scroll', function(){ if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
 })();
 </script>
 </body>
